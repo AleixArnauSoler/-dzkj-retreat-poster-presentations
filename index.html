@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DZKJ Retreat — Single-Slide Zoom Presenter</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Authentic DZKJ brand palette, sampled from the official logo:
+     deep navy #0c306c (primary) + bright cyan #0090d8 (accent), on white. */
+  --dzkj-navy:     #0c306c;   /* primary deep navy */
+  --dzkj-navy-dk:  #081f47;
+  --dzkj-cyan:     #0090d8;   /* accent cyan */
+  --dzkj-cyan-dk:  #0a78b0;
+  --dzkj-cyan-lt:  #e3f3fb;
+
+  --bg: #f4f7fa;               /* cool light grey-blue */
+  --surface: #ffffff;
+  --border: #d6e0ea;
+  --border-strong: #9bb2c8;
+  --text: #122036;
+  --text-muted: #5a6b80;
+  --accent: var(--dzkj-navy);
+  --accent-hover: var(--dzkj-navy-dk);
+  --accent-light: var(--dzkj-cyan-lt);
+  --danger: #c0392b;
+  --danger-light: #fbeaec;
+  --success: #1a7a4a;
+  --success-light: #eaf5ef;
+  --warning-bg: #fff6e0;
+  --warning-text: #8a5a00;
+  --radius: 6px;
+  --radius-lg: 10px;
+  /* DZKJ uses a clean humanist sans (Elementor default ~Roboto/Source Sans); a
+     neutral system sans is the closest universally-available match. */
+  --font: 'Source Sans Pro', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+  --font-ui: 'Source Sans Pro', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── App layout ─────────────────────────────────────────────── */
+#app { height: 100vh; display: flex; flex-direction: column; }
+
+/* ── Header ─────────────────────────────────────────────────── */
+header {
+  background: #ffffff;
+  border-bottom: 3px solid var(--dzkj-cyan);
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 62px;
+  flex-shrink: 0;
+  z-index: 5;
+  box-shadow: 0 1px 4px rgba(12,48,108,0.06);
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-logo { height: 38px; width: auto; display: block; }
+.brand-divider { width: 1px; height: 30px; background: var(--border); }
+.brand-app {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dzkj-navy);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.brand-app span { display: block; color: var(--dzkj-cyan); font-weight: 600; font-size: 12px; }
+
+.mode-tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+.mode-tab {
+  padding: 6px 15px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--font-ui);
+  color: var(--text-muted);
+  transition: all 0.12s;
+}
+.mode-tab.active {
+  background: var(--dzkj-navy);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(12,48,108,0.25);
+}
+.mode-tab:hover:not(.active) { color: var(--dzkj-navy); }
+.header-note {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ── Panels ─────────────────────────────────────────────────── */
+.panel { display: none; flex: 1; overflow: hidden; }
+.panel.active { display: flex; }
+
+/* ── EDITOR ─────────────────────────────────────────────────── */
+#editor-panel { flex-direction: row; height: calc(100vh - 62px); }
+
+/* sidebar */
+.sidebar {
+  width: 290px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.s-section {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.s-section:last-child { border-bottom: none; }
+.s-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--text-muted);
+  margin-bottom: 9px;
+}
+
+/* form controls */
+.field-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+  display: block;
+}
+.text-input {
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.text-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+/* upload zone */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 12px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 13px;
+  transition: all 0.12s;
+  user-select: none;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.upload-zone .uz-icon { font-size: 26px; line-height: 1; margin-bottom: 5px; }
+.upload-zone .uz-sub { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+
+/* frame list */
+.frame-list { display: flex; flex-direction: column; gap: 5px; }
+.frame-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  user-select: none;
+}
+.frame-item:hover { border-color: var(--border-strong); background: #fff; }
+.frame-item.fi-selected { border-color: var(--accent); background: var(--accent-light); }
+.frame-item.fi-overview { cursor: default; opacity: 0.65; }
+.frame-badge {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fi-overview .frame-badge { background: var(--text-muted); }
+.frame-item-name {
+  flex: 1; font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.frame-edit-input {
+  flex: 1;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  background: #fff;
+}
+.fi-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.ib {
+  width: 22px; height: 22px;
+  border: none; background: transparent;
+  cursor: pointer; border-radius: 3px;
+  color: var(--text-muted);
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.1s;
+  padding: 0; line-height: 1;
+}
+.ib:hover { background: rgba(0,0,0,0.07); color: var(--text); }
+.ib.ib-del:hover { background: var(--danger-light); color: var(--danger); }
+.drag-handle { cursor: grab; color: var(--text-muted); font-size: 13px; }
+.drag-handle:active { cursor: grabbing; }
+.fi-drop-above { border-top: 2px solid var(--accent) !important; }
+.fi-drop-below { border-bottom: 2px solid var(--accent) !important; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--bg); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* alerts */
+.alert {
+  padding: 8px 12px; border-radius: var(--radius);
+  font-size: 12px; line-height: 1.5; margin-top: 6px;
+}
+.alert-warn { background: var(--warning-bg); color: var(--warning-text); border: 1px solid #e0c050; }
+.alert-ok   { background: var(--success-light); color: var(--success); border: 1px solid #8ad4a8; }
+.alert-err  { background: var(--danger-light); color: var(--danger); border: 1px solid #e0a09a; }
+
+/* tip box */
+.tip {
+  background: var(--warning-bg);
+  border: 1px solid #e0c050;
+  border-radius: var(--radius);
+  padding: 9px 11px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--warning-text);
+  margin-bottom: 9px;
+}
+.tip strong { font-weight: 700; }
+
+/* ── Canvas work area ───────────────────────────────────────── */
+.canvas-area {
+  flex: 1;
+  overflow: auto;
+  background: #d8d5ce;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px;
+}
+
+.canvas-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  gap: 10px;
+  padding: 60px 40px;
+  text-align: center;
+  width: 100%;
+}
+.canvas-placeholder .ph-icon { font-size: 48px; opacity: 0.25; }
+.canvas-placeholder p { font-size: 14px; }
+.canvas-placeholder small { font-size: 12px; opacity: 0.7; }
+
+/* The canvas is the single element for image + frame drawing */
+#draw-canvas {
+  display: none;        /* hidden until image loaded */
+  cursor: crosshair;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.22);
+  flex-shrink: 0;
+  /* IMPORTANT: no max-width, no transform — we set exact pixel size */
+  image-rendering: auto;
+  touch-action: none;
+}
+
+/* ── COLLECTION ─────────────────────────────────────────────── */
+#collection-panel { background: var(--bg); height: calc(100vh - 62px); overflow-y: auto; }
+.collection-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 32px 60px; }
+.collection-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.collection-title { font-family: var(--font); font-weight: normal; font-size: 22px; margin-bottom: 4px; }
+.collection-sub { font-size: 13px; color: var(--text-muted); max-width: 480px; line-height: 1.55; }
+.collection-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 10px; color: var(--text-muted);
+  padding: 70px 20px;
+}
+.collection-empty .ph-icon { font-size: 46px; opacity: 0.25; }
+.collection-empty p { font-size: 15px; }
+.collection-empty small { font-size: 12px; opacity: 0.75; }
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.talk-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.talk-card:hover { border-color: var(--border-strong); box-shadow: 0 3px 14px rgba(0,0,0,0.08); }
+.talk-card-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #d8d5ce center/contain no-repeat;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.talk-card-index {
+  position: absolute; top: 8px; left: 8px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.6); color: #fff;
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.talk-card-frames {
+  position: absolute; bottom: 8px; right: 8px;
+  background: rgba(0,0,0,0.55); color: #fff;
+  font-size: 11px; padding: 2px 8px; border-radius: 10px;
+}
+.talk-card-body { padding: 12px 14px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.talk-card-title { font-size: 14px; font-weight: 600; line-height: 1.35; word-break: break-word; }
+.talk-card-presenter { font-size: 12px; color: var(--text-muted); }
+.talk-card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+.talk-card-actions .btn { flex: 1; justify-content: center; }
+.tc-reorder { display: flex; gap: 3px; }
+
+/* ── PLAYER ─────────────────────────────────────────────────── */
+#player-panel {
+  background: #0e0e0e;
+  height: calc(100vh - 62px);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Load screen */
+#player-load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: rgba(255,255,255,0.55);
+  text-align: center;
+  padding: 40px;
+  z-index: 5;
+}
+#player-load h2 {
+  color: #fff;
+  font-family: var(--font);
+  font-weight: normal;
+  font-size: 22px;
+}
+#player-load p { font-size: 14px; max-width: 380px; line-height: 1.65; }
+.pl-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.p-btn {
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--font-ui);
+  transition: all 0.12s;
+}
+.p-btn:hover { background: rgba(255,255,255,0.2); }
+
+/* Zoom viewport — the actual playing area */
+#zoom-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: none;   /* shown when a talk is loaded */
+}
+#zoom-stage {
+  position: absolute;
+  top: 0; left: 0;
+  transform-origin: 0 0;
+  /* GPU-accelerated, high-quality scaling */
+  will-change: transform;
+  backface-visibility: hidden;
+  /* transition applied via JS */
+}
+#zoom-stage img {
+  display: block;
+  /* Render the slide at the best quality the browser offers when scaled up */
+  image-rendering: auto;
+  image-rendering: high-quality;
+  -ms-interpolation-mode: bicubic;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Player HUD — top bar */
+#player-hud-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.65), transparent);
+}
+#player-hud-top.visible { display: flex; }
+#hud-title {
+  flex: 1;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 14px;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timer-group {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#timer-display {
+  font-family: 'Courier New', monospace;
+  font-size: 20px;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius);
+  padding: 3px 11px;
+  user-select: none;
+  letter-spacing: 2px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-width: 78px;
+  justify-content: center;
+}
+#timer-display.t-warn { color: #ffcc00; border-color: #ffcc00; }
+#timer-display.t-over { color: #ff5555; border-color: #ff5555; animation: blink 1s step-start infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+
+.timer-ctrl {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  border-radius: var(--radius);
+  width: 34px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.12s;
+  display: flex; align-items: center; justify-content: center;
+}
+.timer-ctrl:hover { background: rgba(255,255,255,0.25); }
+.timer-ctrl.running { background: var(--dzkj-cyan); border-color: var(--dzkj-cyan); }
+.timer-ctrl.running:hover { background: var(--dzkj-cyan-dk); }
+
+/* Player HUD — bottom bar */
+#player-hud-bot {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(to top, rgba(0,0,0,0.65), transparent);
+}
+#player-hud-bot.visible { display: flex; }
+.p-nav-btn {
+  padding: 5px 14px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  transition: background 0.12s;
+  flex-shrink: 0;
+}
+.p-nav-btn:hover { background: rgba(255,255,255,0.25); }
+#frame-dots {
+  flex: 1;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.fdot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.fdot.fdot-active { background: #fff; transform: scale(1.35); }
+.fdot.fdot-visited { background: rgba(255,255,255,0.62); }
+#frame-counter {
+  color: rgba(255,255,255,0.6);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Organizer sidebar */
+#org-sidebar {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 250px;
+  background: rgba(0,0,0,0.88);
+  border-right: 1px solid rgba(255,255,255,0.1);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.22s ease;
+}
+#org-sidebar.org-open { transform: translateX(0); }
+.org-head {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.org-list { flex: 1; overflow-y: auto; padding: 6px; }
+.org-list::-webkit-scrollbar { width: 4px; }
+.org-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+.org-talk-item {
+  padding: 9px 11px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 1px solid transparent;
+  margin-bottom: 3px;
+  transition: background 0.12s;
+}
+.org-talk-item:hover { background: rgba(255,255,255,0.08); }
+.org-talk-item.org-active { background: rgba(45,91,227,0.3); border-color: rgba(45,91,227,0.55); }
+.org-talk-title { color: #fff; font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.org-talk-presenter { color: rgba(255,255,255,0.45); font-size: 11px; }
+.org-remove { float: right; background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 14px; line-height: 1; }
+.org-remove:hover { color: #ff5555; }
+.org-add-btn {
+  margin: 6px;
+  padding: 8px;
+  background: rgba(255,255,255,0.05);
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: var(--radius);
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  text-align: center;
+  transition: all 0.12s;
+}
+.org-add-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* hide all file inputs */
+input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header>
+  <div class="brand">
+    <!-- Official DZKJ logo, embedded as a base64 data URL so it works fully offline. -->
+    <img class="brand-logo" alt="DZKJ — German Center for Child and Adolescent Health" src="data:image/webp;base64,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">
+    <div class="brand-divider"></div>
+    <div class="brand-app">Retreat Flash Talks<span>Single-slide zoom presenter</span></div>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-editor" onclick="switchMode('editor')">✏ Editor</button>
+    <button class="mode-tab"        id="tab-collection" onclick="switchMode('collection')">🗂 Collection <span id="tab-collection-count" style="opacity:0.6"></span></button>
+    <button class="mode-tab"        id="tab-player" onclick="switchMode('player')">▶ Present</button>
+  </div>
+  <span class="header-note">3-minute single-slide talks</span>
+</header>
+
+<!-- ══════════════ EDITOR PANEL ══════════════ -->
+<div id="editor-panel" class="panel active">
+
+  <!-- sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-scroll">
+
+      <!-- Talk info -->
+      <div class="s-section">
+        <div class="s-label">Talk info</div>
+        <label class="field-label">Presenter name</label>
+        <input class="text-input" id="inp-presenter" type="text" placeholder="Dr. Jane Smith" oninput="syncTalkMeta()">
+        <label class="field-label">Talk title</label>
+        <input class="text-input" id="inp-title" type="text" placeholder="My research topic" oninput="syncTalkMeta()">
+      </div>
+
+      <!-- Upload -->
+      <div class="s-section">
+        <div class="s-label">Slide image</div>
+        <div class="upload-zone" id="upload-zone"
+             onclick="document.getElementById('file-img').click()"
+             ondragover="onDragOver(event)"
+             ondragleave="onDragLeave(event)"
+             ondrop="onDrop(event)">
+          <div class="uz-icon">🖼</div>
+          <div id="upload-label">Click or drag a PNG / JPEG here</div>
+          <div class="uz-sub">Export your slide as a flat image first</div>
+        </div>
+        <input type="file" id="file-img" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange="onFileChange(this)">
+        <div id="img-meta" style="margin-top:6px;font-size:11px;color:var(--text-muted);display:none;"></div>
+      </div>
+
+      <!-- Frames -->
+      <div class="s-section" style="flex:1">
+        <div class="s-label">Zoom frames</div>
+        <div class="tip">
+          <strong>Draw:</strong> drag a rectangle on the slide. <strong>Move:</strong> drag inside a frame. <strong>Resize:</strong> select a frame (or press ✎) and drag its red edge handles. Frame 0 is always the full-slide overview and is shown again at the end.
+        </div>
+        <div id="too-many-warn" class="alert alert-warn" style="display:none;margin-bottom:8px;">
+          ⚠ More than 6 frames — 3 minutes may not be enough for all of them.
+        </div>
+        <div class="frame-list" id="frame-list"></div>
+        <div id="no-frames-hint" style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+          No frames yet — draw rectangles on the slide →
+        </div>
+      </div>
+
+      <!-- Export / Import -->
+      <div class="s-section">
+        <div class="s-label">File</div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-primary" onclick="doExport()">⬇ Export .zoomtalk.json</button>
+          <button class="btn" onclick="document.getElementById('file-import').click()">⬆ Import</button>
+        </div>
+        <input type="file" id="file-import" accept=".json" onchange="doImport(this)">
+        <div id="export-msg"></div>
+        <button class="btn" style="margin-top:8px;" onclick="previewInPlayer()">▶ Preview in player →</button>
+      </div>
+
+      <!-- Keyboard help -->
+      <div class="s-section" style="font-size:11px;color:var(--text-muted);line-height:1.8;">
+        <div class="s-label">Keyboard (player)</div>
+        <div>→ / Space &nbsp;— next frame</div>
+        <div>← &nbsp;— previous frame</div>
+        <div>F &nbsp;— fullscreen</div>
+        <div>T &nbsp;— start / pause timer</div>
+      </div>
+
+    </div><!-- /sidebar-scroll -->
+  </div><!-- /sidebar -->
+
+  <!-- canvas work area -->
+  <div class="canvas-area" id="canvas-area">
+    <div class="canvas-placeholder" id="canvas-placeholder">
+      <div class="ph-icon">🖼</div>
+      <p>Upload a slide image to begin</p>
+      <small>Export your presentation slide as PNG or JPEG, then upload it above.<br>Drag rectangles on the image to define zoom frames.</small>
+    </div>
+    <!-- Single canvas: renders the slide image AND the frame overlays -->
+    <canvas id="draw-canvas"></canvas>
+  </div>
+
+</div><!-- /editor-panel -->
+
+<!-- ══════════════ COLLECTION PANEL ══════════════ -->
+<div id="collection-panel" class="panel">
+  <div class="collection-wrap">
+
+    <div class="collection-head">
+      <div>
+        <h2 class="collection-title">Talk collection</h2>
+        <p class="collection-sub">Import as many <code>.zoomtalk.json</code> files as you like. They stay here so you can present any of them, in any order.</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="document.getElementById('file-collection-add').click()">⬆ Import talk file(s)</button>
+        <button class="btn" id="btn-clear-collection" onclick="clearCollection()">🗑 Clear all</button>
+      </div>
+      <input type="file" id="file-collection-add" accept=".json" multiple onchange="collectionAddFiles(this.files)">
+    </div>
+
+    <div id="collection-empty" class="collection-empty">
+      <div class="ph-icon">🗂</div>
+      <p>No talks in the collection yet</p>
+      <small>Import one or more <code>.zoomtalk.json</code> files to build your retreat line-up.</small>
+    </div>
+
+    <div id="collection-grid" class="collection-grid"></div>
+
+  </div>
+</div><!-- /collection-panel -->
+
+<!-- ══════════════ PLAYER PANEL ══════════════ -->
+<div id="player-panel" class="panel">
+
+  <!-- Load screen -->
+  <div id="player-load">
+    <h2>Present mode</h2>
+    <p>Load a <code>.zoomtalk.json</code> file to present it, or use the editor's "Preview in player" button.</p>
+    <div class="pl-buttons">
+      <button class="p-btn" onclick="document.getElementById('file-player-load').click()">📂 Load a talk</button>
+      <button class="p-btn" onclick="switchMode('collection')">🗂 Open collection</button>
+      <button class="p-btn" id="btn-use-editor" style="display:none" onclick="loadFromEditor()">▶ Use editor talk</button>
+    </div>
+    <input type="file" id="file-player-load" accept=".json" onchange="onPlayerLoad(this)">
+    <input type="file" id="file-org-add"    accept=".json" multiple onchange="orgAddFiles(this.files)">
+  </div>
+
+  <!-- Zoom viewport (hidden until talk loaded) -->
+  <div id="zoom-viewport">
+    <div id="zoom-stage">
+      <img id="player-img" src="" alt="slide">
+    </div>
+  </div>
+
+  <!-- HUD top -->
+  <div id="player-hud-top">
+    <button class="p-btn" onclick="toggleOrg()" style="flex-shrink:0;padding:4px 10px;">🗂</button>
+    <div id="hud-title"></div>
+    <div class="timer-group">
+      <div id="timer-display" title="Time remaining">3:00</div>
+      <button class="timer-ctrl" id="timer-toggle-btn" onclick="toggleTimer()" title="Start / pause timer">▶</button>
+      <button class="timer-ctrl" id="timer-reset-btn" onclick="restartTimer()" title="Reset to 3:00">↺</button>
+    </div>
+    <button class="p-btn" onclick="doFullscreen()" style="flex-shrink:0;">⛶ Full screen</button>
+  </div>
+
+  <!-- HUD bottom -->
+  <div id="player-hud-bot">
+    <button class="p-nav-btn" onclick="prevFrame()">← Prev</button>
+    <div id="frame-dots"></div>
+    <div id="frame-counter">0 / 0</div>
+    <button class="p-nav-btn" onclick="nextFrame()">Next →</button>
+  </div>
+
+  <!-- Organizer sidebar -->
+  <div id="org-sidebar">
+    <div class="org-head">
+      <span>Collection</span>
+      <button class="ib" onclick="toggleOrg()" style="color:rgba(255,255,255,0.7);">✕</button>
+    </div>
+    <div class="org-list" id="org-list"></div>
+    <button class="org-add-btn" onclick="document.getElementById('file-org-add').click()">+ Add talk file(s)</button>
+  </div>
+
+</div><!-- /player-panel -->
+
+</div><!-- /app -->
+
+<script>
+/*
+ * ZoomTalk — complete rewrite
+ *
+ * EDITOR:
+ *   - One <canvas> element (#draw-canvas) handles everything: image display + frame overlays
+ *   - Mouse events go directly on the canvas (no SVG, no separate overlay)
+ *   - Normalized coords (0–1) stored; pixel coords derived from canvas size at render time
+ *   - Canvas is sized to the image's natural dimensions scaled to fit the work area
+ *
+ * PLAYER:
+ *   - #zoom-stage holds the full-size image
+ *   - CSS transform: translate + scale applied to show each frame
+ *   - Frames include a synthetic overview (full slide) as frame index 0
+ */
+
+// ────────────────────────────────────────────────────────────────────────────
+// CONSTANTS
+// ────────────────────────────────────────────────────────────────────────────
+const VERSION = "0.1";
+const MIN_NORM = 0.025;   // minimum frame size as fraction of image dimension
+
+// ────────────────────────────────────────────────────────────────────────────
+// TALK DATA  (editor's working copy)
+// ────────────────────────────────────────────────────────────────────────────
+let talk = {
+  version: VERSION,
+  presenter: "",
+  title: "",
+  imageDataURL: null,
+  imageWidth: 0,
+  imageHeight: 0,
+  frames: []
+  // frames: [{ id, name, x, y, w, h }]  — all normalized 0..1
+};
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR STATE
+// ────────────────────────────────────────────────────────────────────────────
+let editorImg = null;       // HTMLImageElement of the loaded slide
+let canvasW = 0, canvasH = 0; // displayed canvas pixel dimensions
+let selectedIdx = -1;       // which frame is selected in the list
+
+// Drawing state
+let drawing = false;
+let drawX0 = 0, drawY0 = 0;   // canvas-pixel start of current drag
+let drawX1 = 0, drawY1 = 0;   // canvas-pixel current mouse position
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER STATE
+// ────────────────────────────────────────────────────────────────────────────
+let playerTalk = null;
+let playerFrameIdx = 0;
+
+// Timer
+let timerSec = 180;
+let timerRunning = false;
+let timerInterval = null;
+
+// Collection of imported talks (shared between Collection tab and player organizer sidebar)
+let collection = [];        // array of talk objects
+let collectionActiveIdx = -1;
+let orgOpen = false;
+
+// ────────────────────────────────────────────────────────────────────────────
+// MODE SWITCHING
+// ────────────────────────────────────────────────────────────────────────────
+function switchMode(mode) {
+  ['editor','collection','player'].forEach(m => {
+    document.getElementById(m+'-panel').classList.toggle('active', m === mode);
+    document.getElementById('tab-'+m).classList.toggle('active', m === mode);
+  });
+  if (mode === 'player') {
+    // Show "use editor talk" button only if editor has a valid talk
+    document.getElementById('btn-use-editor').style.display =
+      (talk.imageDataURL && talk.frames.length > 0) ? '' : 'none';
+    document.addEventListener('keydown', playerKey);
+  } else {
+    document.removeEventListener('keydown', playerKey);
+  }
+  if (mode === 'collection') {
+    // Refresh the "add current editor talk" button availability and the grid
+    renderCollection();
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR: IMAGE UPLOAD
+// ────────────────────────────────────────────────────────────────────────────
+function onDragOver(e)  { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }
+function onDragLeave(e) { document.getElementById('upload-zone').classList.remove('drag-over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadImageFromFile(f);
+}
+function onFileChange(input) {
+  if (input.files[0]) loadImageFromFile(input.files[0]);
+  input.value = ''; // allow re-loading same file
+}
+
+function loadImageFromFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      talk.imageDataURL  = e.target.result;
+      talk.imageWidth    = img.naturalWidth;
+      talk.imageHeight   = img.naturalHeight;
+      talk.frames        = [];
+      selectedIdx        = -1;
+      editorImg          = img;
+
+      document.getElementById('upload-label').textContent = '✓ ' + file.name;
+      document.getElementById('img-meta').style.display = 'block';
+      document.getElementById('img-meta').textContent =
+        img.naturalWidth + ' × ' + img.naturalHeight + ' px  ·  ' + (file.size/1024).toFixed(0) + ' KB';
+
+      sizeAndRedraw();
+      renderFrameList();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR: CANVAS SETUP & REDRAW
+// ────────────────────────────────────────────────────────────────────────────
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR: CANVAS SETUP & REDRAW  (high-DPI aware)
+// ────────────────────────────────────────────────────────────────────────────
+//
+// We render the canvas at devicePixelRatio so the slide stays crisp on retina /
+// high-density displays.  canvasW / canvasH are CSS (layout) pixels; the canvas
+// backing store is canvasW*dpr by canvasH*dpr.  All coordinate maths is done in
+// CSS pixels — we scale the drawing context once by dpr so we can keep using
+// canvasW/canvasH everywhere.
+
+const HANDLE_SIZE = 9;        // px size of resize handles (CSS px)
+let dpr = 1;
+
+// Called whenever the image loads or the window resizes.
+function sizeAndRedraw() {
+  if (!editorImg) return;
+
+  const area  = document.getElementById('canvas-area');
+  const maxW  = area.clientWidth  - 56;
+  const maxH  = area.clientHeight - 56;
+  const scale = Math.min(1, maxW / editorImg.naturalWidth, maxH / editorImg.naturalHeight);
+
+  canvasW = Math.round(editorImg.naturalWidth  * scale);
+  canvasH = Math.round(editorImg.naturalHeight * scale);
+
+  dpr = window.devicePixelRatio || 1;
+
+  const canvas = document.getElementById('draw-canvas');
+  // Backing store at full device resolution for a crisp image…
+  canvas.width  = Math.round(canvasW * dpr);
+  canvas.height = Math.round(canvasH * dpr);
+  // …but lay it out at CSS pixel size.
+  canvas.style.width  = canvasW + 'px';
+  canvas.style.height = canvasH + 'px';
+  canvas.style.display = 'block';
+  document.getElementById('canvas-placeholder').style.display = 'none';
+
+  redraw();
+}
+
+// Redraws image + all frame rects + handles + in-progress rect.
+function redraw() {
+  if (!editorImg) return;
+  const canvas = document.getElementById('draw-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Reset transform, then scale to dpr so all subsequent coords are CSS pixels.
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, canvasW, canvasH);
+
+  // 1. Slide image at the highest quality the browser offers.
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(editorImg, 0, 0, canvasW, canvasH);
+
+  // 2. Saved frame rectangles
+  talk.frames.forEach((f, i) => {
+    const px = f.x * canvasW, py = f.y * canvasH;
+    const pw = f.w * canvasW, ph = f.h * canvasH;
+    const sel = (i === selectedIdx);
+
+    ctx.fillStyle = sel ? 'rgba(12,48,108,0.16)' : 'rgba(12,48,108,0.07)';
+    ctx.fillRect(px, py, pw, ph);
+
+    ctx.strokeStyle = sel ? '#0c306c' : 'rgba(12,48,108,0.7)';
+    ctx.lineWidth   = sel ? 2.5 : 2;
+    ctx.strokeRect(px, py, pw, ph);
+
+    // Number badge (1-based; 0 is the auto overview)
+    const num = String(i + 1);
+    const bw = num.length > 1 ? 22 : 18;
+    ctx.fillStyle = sel ? '#0c306c' : 'rgba(12,48,108,0.9)';
+    roundRect(ctx, px + 3, py + 3, bw, 17, 3);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(num, px + 3 + bw / 2, py + 3 + 8.5);
+
+    // 3. Resize handles on the SELECTED frame (the "edit edges" feature)
+    if (sel) {
+      const handles = getHandlePositions(f);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0090d8';   // DZKJ cyan so handles stand out
+      ctx.lineWidth = 2;
+      for (const h of handles) {
+        ctx.beginPath();
+        ctx.rect(h.cx - HANDLE_SIZE/2, h.cy - HANDLE_SIZE/2, HANDLE_SIZE, HANDLE_SIZE);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+  });
+
+  // 4. In-progress new rectangle
+  if (drawing) {
+    const rx = Math.min(drawX0, drawX1), ry = Math.min(drawY0, drawY1);
+    const rw = Math.abs(drawX1 - drawX0), rh = Math.abs(drawY1 - drawY0);
+    ctx.fillStyle = 'rgba(12,48,108,0.12)';
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeStyle = '#0c306c';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 3]);
+    ctx.strokeRect(rx, ry, rw, rh);
+    ctx.setLineDash([]);
+  }
+}
+
+// Helper: rounded rectangle path
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y,     x + w, y + r,     r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x,     y + h, x,     y + h - r, r);
+  ctx.lineTo(x,     y + r);
+  ctx.arcTo(x,     y,     x + r, y,          r);
+  ctx.closePath();
+}
+
+// The 8 resize handles for a frame (in canvas CSS-pixel coords), each tagged
+// with which edges it controls.
+function getHandlePositions(f) {
+  const x = f.x * canvasW, y = f.y * canvasH;
+  const w = f.w * canvasW, h = f.h * canvasH;
+  const mx = x + w / 2, my = y + h / 2;
+  return [
+    { id:'nw', cx:x,    cy:y,    edges:['n','w'] },
+    { id:'n',  cx:mx,   cy:y,    edges:['n']     },
+    { id:'ne', cx:x+w,  cy:y,    edges:['n','e'] },
+    { id:'e',  cx:x+w,  cy:my,   edges:['e']     },
+    { id:'se', cx:x+w,  cy:y+h,  edges:['s','e'] },
+    { id:'s',  cx:mx,   cy:y+h,  edges:['s']     },
+    { id:'sw', cx:x,    cy:y+h,  edges:['s','w'] },
+    { id:'w',  cx:x,    cy:my,   edges:['w']     },
+  ];
+}
+
+// CSS cursor for each handle id
+const HANDLE_CURSOR = {
+  nw:'nwse-resize', se:'nwse-resize',
+  ne:'nesw-resize', sw:'nesw-resize',
+  n:'ns-resize',    s:'ns-resize',
+  e:'ew-resize',    w:'ew-resize'
+};
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR: MOUSE EVENTS ON CANVAS  (draw / select / move / resize)
+// ────────────────────────────────────────────────────────────────────────────
+
+// Interaction state machine
+let mode = 'idle';          // 'idle' | 'drawing' | 'moving' | 'resizing'
+let activeHandle = null;    // handle id being dragged
+let moveAnchor = null;      // {dx, dy} offset from frame top-left at grab time
+let frameAtGrab = null;     // snapshot of the frame being moved/resized
+
+// Mouse position in canvas CSS-pixel coords
+function canvasXY(e) {
+  const canvas = document.getElementById('draw-canvas');
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvasW / rect.width),
+    y: (e.clientY - rect.top)  * (canvasH / rect.height)
+  };
+}
+
+(function attachCanvasEvents() {
+  document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('draw-canvas');
+    canvas.addEventListener('mousedown',  onCanvasMouseDown);
+    canvas.addEventListener('mousemove',  onCanvasMouseMove);
+    window.addEventListener('mouseup',    onCanvasMouseUp);   // window so drag can end outside canvas
+  });
+})();
+
+// Hit-test: is point (x,y) on a handle of the selected frame?
+function hitHandle(x, y) {
+  if (selectedIdx < 0 || selectedIdx >= talk.frames.length) return null;
+  const handles = getHandlePositions(talk.frames[selectedIdx]);
+  const pad = HANDLE_SIZE; // generous hit area
+  for (const h of handles) {
+    if (Math.abs(x - h.cx) <= pad && Math.abs(y - h.cy) <= pad) return h;
+  }
+  return null;
+}
+
+// Hit-test: which frame (topmost) contains point (x,y)?
+function hitFrame(x, y) {
+  for (let i = talk.frames.length - 1; i >= 0; i--) {
+    const f = talk.frames[i];
+    const px = f.x * canvasW, py = f.y * canvasH;
+    const pw = f.w * canvasW, ph = f.h * canvasH;
+    if (x >= px && x <= px + pw && y >= py && y <= py + ph) return i;
+  }
+  return -1;
+}
+
+function onCanvasMouseDown(e) {
+  if (e.button !== 0 || !editorImg) return;
+  const {x, y} = canvasXY(e);
+
+  // 1. If a frame is selected and we grabbed a handle → resize
+  const handle = hitHandle(x, y);
+  if (handle) {
+    mode = 'resizing';
+    activeHandle = handle.id;
+    frameAtGrab = { ...talk.frames[selectedIdx] };
+    e.preventDefault();
+    return;
+  }
+
+  // 2. If we pressed inside a frame → select it and start moving
+  const fi = hitFrame(x, y);
+  if (fi >= 0) {
+    selectedIdx = fi;
+    mode = 'moving';
+    frameAtGrab = { ...talk.frames[fi] };
+    moveAnchor = { dx: x - frameAtGrab.x * canvasW, dy: y - frameAtGrab.y * canvasH };
+    renderFrameList();
+    redraw();
+    e.preventDefault();
+    return;
+  }
+
+  // 3. Otherwise → start drawing a new frame
+  mode = 'drawing';
+  drawing = true;
+  drawX0 = drawX1 = x;
+  drawY0 = drawY1 = y;
+  e.preventDefault();
+}
+
+function onCanvasMouseMove(e) {
+  const {x, y} = canvasXY(e);
+  const canvas = document.getElementById('draw-canvas');
+
+  // Drawing a new rect
+  if (mode === 'drawing') {
+    drawX1 = Math.max(0, Math.min(canvasW, x));
+    drawY1 = Math.max(0, Math.min(canvasH, y));
+    redraw();
+    e.preventDefault();
+    return;
+  }
+
+  // Moving an existing frame
+  if (mode === 'moving' && selectedIdx >= 0) {
+    const f = talk.frames[selectedIdx];
+    let nx = (x - moveAnchor.dx) / canvasW;
+    let ny = (y - moveAnchor.dy) / canvasH;
+    // Clamp so the frame stays fully on the slide
+    nx = Math.max(0, Math.min(1 - f.w, nx));
+    ny = Math.max(0, Math.min(1 - f.h, ny));
+    f.x = nx; f.y = ny;
+    redraw();
+    e.preventDefault();
+    return;
+  }
+
+  // Resizing an existing frame
+  if (mode === 'resizing' && selectedIdx >= 0) {
+    resizeSelected(x, y);
+    redraw();
+    e.preventDefault();
+    return;
+  }
+
+  // Idle: update cursor depending on what's under the mouse
+  if (mode === 'idle') {
+    const h = hitHandle(x, y);
+    if (h) { canvas.style.cursor = HANDLE_CURSOR[h.id]; return; }
+    canvas.style.cursor = (hitFrame(x, y) >= 0) ? 'move' : 'crosshair';
+  }
+}
+
+// Apply a resize to the selected frame given the current mouse position.
+// Edges move independently; we keep coords normalized and enforce MIN_NORM.
+function resizeSelected(x, y) {
+  const f = talk.frames[selectedIdx];
+  const nxMouse = x / canvasW;
+  const nyMouse = y / canvasH;
+
+  // Current edges
+  let left = f.x, top = f.y, right = f.x + f.w, bottom = f.y + f.h;
+  const edges = activeHandle; // string like 'nw','e',...
+
+  if (edges.includes('w')) left   = Math.min(nxMouse, right  - MIN_NORM);
+  if (edges.includes('e')) right  = Math.max(nxMouse, left   + MIN_NORM);
+  if (edges.includes('n')) top    = Math.min(nyMouse, bottom - MIN_NORM);
+  if (edges.includes('s')) bottom = Math.max(nyMouse, top    + MIN_NORM);
+
+  // Clamp to slide bounds
+  left   = Math.max(0, left);
+  top    = Math.max(0, top);
+  right  = Math.min(1, right);
+  bottom = Math.min(1, bottom);
+
+  f.x = left;
+  f.y = top;
+  f.w = right - left;
+  f.h = bottom - top;
+}
+
+function onCanvasMouseUp(e) {
+  if (mode === 'drawing') {
+    drawing = false;
+    const nx = Math.min(drawX0, drawX1) / canvasW;
+    const ny = Math.min(drawY0, drawY1) / canvasH;
+    const nw = Math.abs(drawX1 - drawX0) / canvasW;
+    const nh = Math.abs(drawY1 - drawY0) / canvasH;
+
+    if (nw >= MIN_NORM && nh >= MIN_NORM) {
+      talk.frames.push({
+        id: Date.now(),
+        name: 'Frame ' + (talk.frames.length + 1),
+        x: nx, y: ny, w: nw, h: nh
+      });
+      selectedIdx = talk.frames.length - 1;
+      renderFrameList();
+    }
+    mode = 'idle';
+    redraw();
+    return;
+  }
+
+  if (mode === 'moving' || mode === 'resizing') {
+    mode = 'idle';
+    activeHandle = null;
+    frameAtGrab = null;
+    redraw();
+    return;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR: FRAME LIST (sidebar)
+// ────────────────────────────────────────────────────────────────────────────
+function renderFrameList() {
+  const list    = document.getElementById('frame-list');
+  const hint    = document.getElementById('no-frames-hint');
+  const tooMany = document.getElementById('too-many-warn');
+  list.innerHTML = '';
+
+  hint.style.display    = talk.frames.length === 0 ? '' : 'none';
+  tooMany.style.display = talk.frames.length > 6   ? '' : 'none';
+
+  // Frame 0: overview — always first, non-deletable
+  list.appendChild(makeFrameItem(-1, '0', 'Full overview', true));
+
+  // User-defined frames
+  talk.frames.forEach((f, i) => {
+    list.appendChild(makeFrameItem(i, String(i + 1), f.name, false));
+  });
+}
+
+function makeFrameItem(idx, badge, name, isOverview) {
+  const div = document.createElement('div');
+  div.className = 'frame-item' +
+    (isOverview ? ' fi-overview' : '') +
+    (idx === selectedIdx && !isOverview ? ' fi-selected' : '');
+  div.dataset.idx = idx;
+
+  if (!isOverview) {
+    // Drag handle
+    const handle = document.createElement('span');
+    handle.className = 'drag-handle';
+    handle.textContent = '⣿';
+    div.appendChild(handle);
+
+    div.setAttribute('draggable', 'true');
+    div.addEventListener('dragstart', dndStart);
+    div.addEventListener('dragover',  dndOver);
+    div.addEventListener('dragleave', dndLeave);
+    div.addEventListener('drop',      dndDrop);
+    div.addEventListener('dragend',   dndEnd);
+    div.addEventListener('click', () => { selectedIdx = idx; renderFrameList(); redraw(); });
+  }
+
+  const badgeEl = document.createElement('div');
+  badgeEl.className = 'frame-badge';
+  badgeEl.textContent = badge;
+  div.appendChild(badgeEl);
+
+  const nameEl = document.createElement('div');
+  nameEl.className = 'frame-item-name';
+  nameEl.textContent = name;
+  div.appendChild(nameEl);
+
+  if (!isOverview) {
+    const actions = document.createElement('div');
+    actions.className = 'fi-actions';
+
+    // ✎ Edit = select this frame so its resize handles appear on the slide
+    const editBtn = document.createElement('button');
+    editBtn.className = 'ib';
+    editBtn.title = 'Edit edges (select to show resize handles)';
+    editBtn.textContent = '✎';
+    editBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      selectedIdx = idx;
+      renderFrameList();
+      redraw();
+    });
+    actions.appendChild(editBtn);
+
+    // Aa Rename = inline-edit the frame name
+    const renBtn = document.createElement('button');
+    renBtn.className = 'ib';
+    renBtn.title = 'Rename';
+    renBtn.textContent = 'Aa';
+    renBtn.style.fontSize = '11px';
+    renBtn.addEventListener('click', e => { e.stopPropagation(); startRename(idx, div, nameEl); });
+    actions.appendChild(renBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'ib ib-del';
+    delBtn.title = 'Delete frame';
+    delBtn.textContent = '✕';
+    delBtn.addEventListener('click', e => { e.stopPropagation(); deleteFrame(idx); });
+    actions.appendChild(delBtn);
+
+    div.appendChild(actions);
+  }
+  return div;
+}
+
+function startRename(idx, div, nameEl) {
+  const frame = talk.frames[idx];
+  const input = document.createElement('input');
+  input.className = 'frame-edit-input';
+  input.type = 'text';
+  input.value = frame.name;
+  nameEl.replaceWith(input);
+  input.focus(); input.select();
+  const commit = () => {
+    const v = input.value.trim();
+    if (v) frame.name = v;
+    renderFrameList();
+  };
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    if (e.key === 'Escape') renderFrameList();
+  });
+}
+
+function deleteFrame(idx) {
+  talk.frames.splice(idx, 1);
+  if (selectedIdx >= talk.frames.length) selectedIdx = talk.frames.length - 1;
+  renderFrameList();
+  redraw();
+}
+
+// ── Drag-to-reorder ──────────────────────────────────────────────────────
+let dndSrcIdx = null;
+
+function dndStart(e) {
+  dndSrcIdx = parseInt(this.dataset.idx);
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', dndSrcIdx);
+  this.style.opacity = '0.45';
+}
+function dndOver(e) {
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.fi-drop-above,.fi-drop-below').forEach(el => {
+    el.classList.remove('fi-drop-above','fi-drop-below');
+  });
+  const tgt = parseInt(this.dataset.idx);
+  if (tgt < 0 || tgt === dndSrcIdx) return;
+  this.classList.add(tgt < dndSrcIdx ? 'fi-drop-above' : 'fi-drop-below');
+}
+function dndLeave(e) {
+  this.classList.remove('fi-drop-above','fi-drop-below');
+}
+function dndDrop(e) {
+  e.preventDefault();
+  const tgt = parseInt(this.dataset.idx);
+  if (tgt < 0 || tgt === dndSrcIdx) return;
+  const [moved] = talk.frames.splice(dndSrcIdx, 1);
+  talk.frames.splice(tgt, 0, moved);
+  selectedIdx = tgt;
+  renderFrameList(); redraw();
+}
+function dndEnd(e) {
+  this.style.opacity = '1';
+  document.querySelectorAll('.fi-drop-above,.fi-drop-below').forEach(el => {
+    el.classList.remove('fi-drop-above','fi-drop-below');
+  });
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// EDITOR: SYNC META / EXPORT / IMPORT
+// ────────────────────────────────────────────────────────────────────────────
+function syncTalkMeta() {
+  talk.presenter = document.getElementById('inp-presenter').value.trim();
+  talk.title     = document.getElementById('inp-title').value.trim();
+}
+
+function showExportMsg(html) {
+  const el = document.getElementById('export-msg');
+  el.innerHTML = html;
+  if (html) setTimeout(() => { el.innerHTML = ''; }, 3500);
+}
+
+function doExport() {
+  syncTalkMeta();
+  if (!talk.imageDataURL)      return showExportMsg('<div class="alert alert-err">⚠ Upload a slide image first.</div>');
+  if (talk.frames.length === 0) return showExportMsg('<div class="alert alert-warn">⚠ Draw at least one zoom frame.</div>');
+
+  const payload = JSON.stringify({
+    version:      talk.version,
+    presenter:    talk.presenter,
+    title:        talk.title,
+    imageDataURL: talk.imageDataURL,
+    imageWidth:   talk.imageWidth,
+    imageHeight:  talk.imageHeight,
+    frames:       talk.frames,
+    exportedAt:   new Date().toISOString()
+  });
+
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
+  a.download = ((talk.presenter || 'talk').replace(/[^a-z0-9]/gi,'_').toLowerCase()) + '.zoomtalk.json';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+
+  showExportMsg('<div class="alert alert-ok">✓ Exported.</div>');
+}
+
+function doImport(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!d.imageDataURL || !Array.isArray(d.frames)) { alert('Invalid .zoomtalk.json file.'); return; }
+      ingestTalkIntoEditor(d);
+    } catch(err) { alert('Could not parse file: ' + err.message); }
+  };
+  r.readAsText(f);
+  input.value = '';
+}
+
+function ingestTalkIntoEditor(d) {
+  talk.presenter   = d.presenter   || '';
+  talk.title       = d.title       || '';
+  talk.imageDataURL= d.imageDataURL;
+  talk.imageWidth  = d.imageWidth  || 0;
+  talk.imageHeight = d.imageHeight || 0;
+  talk.frames      = d.frames      || [];
+  talk.version     = d.version     || VERSION;
+
+  document.getElementById('inp-presenter').value = talk.presenter;
+  document.getElementById('inp-title').value     = talk.title;
+
+  const img = new Image();
+  img.onload = () => {
+    talk.imageWidth  = img.naturalWidth;
+    talk.imageHeight = img.naturalHeight;
+    editorImg = img;
+    document.getElementById('upload-label').textContent = '✓ Imported: ' + (talk.presenter || talk.title || 'talk');
+    document.getElementById('img-meta').style.display = 'block';
+    document.getElementById('img-meta').textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' px';
+    selectedIdx = -1;
+    sizeAndRedraw();
+    renderFrameList();
+  };
+  img.src = d.imageDataURL;
+}
+
+function previewInPlayer() {
+  syncTalkMeta();
+  if (!talk.imageDataURL)       { alert('Upload a slide image first.'); return; }
+  if (talk.frames.length === 0) { alert('Draw at least one frame first.'); return; }
+  switchMode('player');
+  loadTalkIntoPlayer(talk);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER: LOAD TALK
+// ────────────────────────────────────────────────────────────────────────────
+function onPlayerLoad(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if (!d.imageDataURL) { alert('Invalid file.'); return; }
+      loadTalkIntoPlayer(d);
+    } catch(err) { alert('Error: ' + err.message); }
+  };
+  r.readAsText(f);
+  input.value = '';
+}
+
+function loadFromEditor() {
+  syncTalkMeta();
+  if (!talk.imageDataURL || talk.frames.length === 0) {
+    alert('Complete the talk in the editor first (upload a slide and draw frames).');
+    return;
+  }
+  loadTalkIntoPlayer(talk);
+}
+
+function loadTalkIntoPlayer(d) {
+  playerTalk = d;
+  playerFrameIdx = 0;
+  resetTimer();
+
+  // Title
+  document.getElementById('hud-title').textContent =
+    (d.presenter ? d.presenter + ' — ' : '') + (d.title || 'Untitled');
+
+  // Show viewport, hide load screen
+  document.getElementById('player-load').style.display = 'none';
+  document.getElementById('zoom-viewport').style.display = 'block';
+  document.getElementById('player-hud-top').classList.add('visible');
+  document.getElementById('player-hud-bot').classList.add('visible');
+
+  // Load image into player img element
+  const img = document.getElementById('player-img');
+  img.onload = () => {
+    // Set the stage to exact image pixel size
+    const stage = document.getElementById('zoom-stage');
+    stage.style.width  = d.imageWidth  + 'px';
+    stage.style.height = d.imageHeight + 'px';
+    img.style.width  = d.imageWidth  + 'px';
+    img.style.height = d.imageHeight + 'px';
+
+    buildFrameDots();
+    goToFrame(0, false);
+  };
+  // Setting src triggers onload (even if already loaded, due to different talk)
+  img.src = d.imageDataURL;
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER: FRAME NAVIGATION & ZOOM
+// ────────────────────────────────────────────────────────────────────────────
+
+// The full set of frames for the player:
+//   index 0           = synthetic full-slide overview (start)
+//   indices 1..N      = the user-defined zoom frames
+//   index N+1         = synthetic full-slide overview again (end)
+// The closing overview is omitted if there are no user frames (would be redundant).
+function getPlayerFrames() {
+  const overviewStart = { id:'overview-start', name:'Overview', x:0, y:0, w:1, h:1 };
+  const overviewEnd   = { id:'overview-end',   name:'Overview (end)', x:0, y:0, w:1, h:1 };
+  const userFrames    = playerTalk ? playerTalk.frames : [];
+  if (userFrames.length === 0) return [overviewStart];
+  return [overviewStart, ...userFrames, overviewEnd];
+}
+
+function buildFrameDots() {
+  const frames = getPlayerFrames();
+  const container = document.getElementById('frame-dots');
+  container.innerHTML = '';
+  frames.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.className = 'fdot';
+    d.title = f.name || ('Frame ' + i);
+    d.addEventListener('click', () => goToFrame(i, true));
+    container.appendChild(d);
+  });
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.fdot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('fdot-active',   i === playerFrameIdx);
+    d.classList.toggle('fdot-visited',  i < playerFrameIdx && i !== playerFrameIdx);
+  });
+  const frames = getPlayerFrames();
+  document.getElementById('frame-counter').textContent =
+    (playerFrameIdx + 1) + ' / ' + frames.length;
+}
+
+/*
+ * Core zoom function.
+ *
+ * The stage holds the image at natural pixel size.
+ * The viewport clips it.
+ * We apply:  transform = translate(tx, ty) scale(s)
+ * where s makes the frame fit the viewport,
+ * and (tx,ty) centers the frame in the viewport.
+ *
+ * Transform origin is (0,0) = top-left of stage.
+ * So after scale s, a point (px,py) in image coords maps to screen (px*s, py*s)
+ * relative to the stage's top-left corner.
+ *
+ * We want the frame center (fcx*s + tx, fcy*s + ty) to equal (vw/2, vh/2):
+ *   tx = vw/2 - fcx*s
+ *   ty = vh/2 - fcy*s
+ */
+function goToFrame(idx, animate) {
+  const frames = getPlayerFrames();
+  if (idx < 0 || idx >= frames.length) return;
+  playerFrameIdx = idx;
+
+  const frame    = frames[idx];
+  const viewport = document.getElementById('zoom-viewport');
+  const stage    = document.getElementById('zoom-stage');
+
+  const vw = viewport.clientWidth;
+  const vh = viewport.clientHeight;
+  const iw = playerTalk.imageWidth;
+  const ih = playerTalk.imageHeight;
+
+  // Frame in image pixels
+  const fx  = frame.x * iw,  fy  = frame.y * ih;
+  const fw  = frame.w * iw,  fh  = frame.h * ih;
+  const fcx = fx + fw / 2,   fcy = fy + fh / 2;
+
+  // Scale with a small padding margin
+  const pad = 0.05;
+  const s = Math.min(vw / (fw * (1 + pad)), vh / (fh * (1 + pad)));
+
+  const tx = vw / 2 - fcx * s;
+  const ty = vh / 2 - fcy * s;
+
+  stage.style.transition = animate ? 'transform 600ms cubic-bezier(0.4,0,0.2,1)' : 'none';
+  stage.style.transform  = 'translate(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px) scale(' + s.toFixed(6) + ')';
+
+  updateDots();
+
+  // Auto-start timer on first advance away from the overview
+  if (idx === 1 && !timerRunning) startTimer();
+}
+
+function nextFrame() {
+  const frames = getPlayerFrames();
+  if (playerFrameIdx < frames.length - 1) goToFrame(playerFrameIdx + 1, true);
+}
+function prevFrame() {
+  if (playerFrameIdx > 0) goToFrame(playerFrameIdx - 1, true);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER: KEYBOARD
+// ────────────────────────────────────────────────────────────────────────────
+function playerKey(e) {
+  if (!playerTalk) return;
+  if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  switch (e.key) {
+    case 'ArrowRight': case ' ': e.preventDefault(); nextFrame();       break;
+    case 'ArrowLeft':            e.preventDefault(); prevFrame();       break;
+    case 'f': case 'F':                              doFullscreen();    break;
+    case 't': case 'T':                              toggleTimer();     break;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER: FULLSCREEN
+// ────────────────────────────────────────────────────────────────────────────
+function doFullscreen() {
+  const el = document.getElementById('player-panel');
+  if (!document.fullscreenElement) {
+    el.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+}
+document.addEventListener('fullscreenchange', () => {
+  if (playerTalk) setTimeout(() => goToFrame(playerFrameIdx, false), 80);
+});
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER: TIMER  (3-minute talk clock with start / pause / restart)
+// ────────────────────────────────────────────────────────────────────────────
+const TIMER_START = 180;   // 3 minutes
+
+function resetTimer() {
+  // Called when a new talk loads: stop and reset to 3:00, not running.
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerRunning = false;
+  timerSec = TIMER_START;
+  renderTimer();
+  syncTimerButtons();
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => { timerSec--; renderTimer(); }, 1000);
+  syncTimerButtons();
+}
+
+function pauseTimer() {
+  if (!timerRunning) return;
+  clearInterval(timerInterval); timerInterval = null;
+  timerRunning = false;
+  syncTimerButtons();
+}
+
+// Play / pause toggle (the ▶ / ⏸ button, and the T key)
+function toggleTimer() {
+  if (timerRunning) {
+    pauseTimer();
+  } else {
+    if (timerSec <= 0) timerSec = TIMER_START;  // if it ran into overtime, restart fresh on play
+    startTimer();
+  }
+}
+
+// Hard reset to 3:00 and pause (the ↺ button)
+function restartTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerRunning = false;
+  timerSec = TIMER_START;
+  renderTimer();
+  syncTimerButtons();
+}
+
+function renderTimer() {
+  const el = document.getElementById('timer-display');
+  if (!el) return;
+  const abs  = Math.abs(timerSec);
+  const m    = Math.floor(abs / 60);
+  const s    = abs % 60;
+  const sign = timerSec < 0 ? '+' : '';
+  el.textContent = sign + m + ':' + String(s).padStart(2,'0');
+  el.className = timerSec <= 0 ? 't-over' : (timerSec <= 30 ? 't-warn' : '');
+}
+
+// Keep the play/pause button icon and styling in sync with timer state
+function syncTimerButtons() {
+  const toggle = document.getElementById('timer-toggle-btn');
+  if (!toggle) return;
+  toggle.textContent = timerRunning ? '⏸' : '▶';
+  toggle.title = timerRunning ? 'Pause timer' : 'Start timer';
+  toggle.classList.toggle('running', timerRunning);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// COLLECTION  (shared store for Collection tab + player organizer sidebar)
+// ────────────────────────────────────────────────────────────────────────────
+
+// Validate and add talk objects to the collection from files
+function collectionAddFiles(files) {
+  Array.from(files).forEach(file => {
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const d = JSON.parse(e.target.result);
+        if (d.imageDataURL && Array.isArray(d.frames)) {
+          collection.push(normalizeTalk(d));
+          renderCollection();
+          renderOrgList();
+        }
+      } catch(err) { /* skip invalid files silently */ }
+    };
+    r.readAsText(file);
+  });
+  document.getElementById('file-collection-add').value = '';
+}
+
+// Used by the player sidebar's "+ Add talk file(s)" button — same store
+function orgAddFiles(files) { collectionAddFiles(files); }
+
+// Make a clean copy with required fields present
+function normalizeTalk(d) {
+  return {
+    version:      d.version || VERSION,
+    presenter:    d.presenter || '',
+    title:        d.title || '',
+    imageDataURL: d.imageDataURL,
+    imageWidth:   d.imageWidth || 0,
+    imageHeight:  d.imageHeight || 0,
+    frames:       d.frames || []
+  };
+}
+
+function clearCollection() {
+  if (collection.length === 0) return;
+  if (!confirm('Remove all talks from the collection? (Your exported .json files are not affected.)')) return;
+  collection = [];
+  collectionActiveIdx = -1;
+  renderCollection();
+  renderOrgList();
+}
+
+function removeFromCollection(i) {
+  collection.splice(i, 1);
+  if (collectionActiveIdx >= collection.length) collectionActiveIdx = collection.length - 1;
+  renderCollection();
+  renderOrgList();
+}
+
+// Move a talk up/down in the collection order
+function moveInCollection(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= collection.length) return;
+  [collection[i], collection[j]] = [collection[j], collection[i]];
+  if (collectionActiveIdx === i) collectionActiveIdx = j;
+  else if (collectionActiveIdx === j) collectionActiveIdx = i;
+  renderCollection();
+  renderOrgList();
+}
+
+// Play a talk from the collection (switches to player)
+function playFromCollection(i) {
+  collectionActiveIdx = i;
+  switchMode('player');
+  loadTalkIntoPlayer(collection[i]);
+}
+
+// Render the Collection tab grid of cards
+function renderCollection() {
+  const grid  = document.getElementById('collection-grid');
+  const empty = document.getElementById('collection-empty');
+  const count = document.getElementById('tab-collection-count');
+
+  count.textContent = collection.length ? '(' + collection.length + ')' : '';
+  empty.style.display = collection.length === 0 ? '' : 'none';
+
+  grid.innerHTML = '';
+  collection.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'talk-card';
+
+    // Thumbnail (the slide image)
+    const thumb = document.createElement('div');
+    thumb.className = 'talk-card-thumb';
+    if (t.imageDataURL) thumb.style.backgroundImage = 'url("' + t.imageDataURL + '")';
+
+    const idxBadge = document.createElement('div');
+    idxBadge.className = 'talk-card-index';
+    idxBadge.textContent = (i + 1);
+    thumb.appendChild(idxBadge);
+
+    const framesBadge = document.createElement('div');
+    framesBadge.className = 'talk-card-frames';
+    framesBadge.textContent = t.frames.length + (t.frames.length === 1 ? ' frame' : ' frames');
+    thumb.appendChild(framesBadge);
+    card.appendChild(thumb);
+
+    // Body
+    const body = document.createElement('div');
+    body.className = 'talk-card-body';
+
+    const title = document.createElement('div');
+    title.className = 'talk-card-title';
+    title.textContent = t.title || 'Untitled talk';
+    body.appendChild(title);
+
+    const pres = document.createElement('div');
+    pres.className = 'talk-card-presenter';
+    pres.textContent = t.presenter || 'Unknown presenter';
+    body.appendChild(pres);
+
+    // Actions: reorder + present + remove
+    const actions = document.createElement('div');
+    actions.className = 'talk-card-actions';
+
+    const reorder = document.createElement('div');
+    reorder.className = 'tc-reorder';
+    const upBtn = document.createElement('button');
+    upBtn.className = 'btn'; upBtn.textContent = '↑'; upBtn.title = 'Move up';
+    upBtn.style.flex = '0'; upBtn.style.padding = '6px 9px';
+    upBtn.onclick = () => moveInCollection(i, -1);
+    const downBtn = document.createElement('button');
+    downBtn.className = 'btn'; downBtn.textContent = '↓'; downBtn.title = 'Move down';
+    downBtn.style.flex = '0'; downBtn.style.padding = '6px 9px';
+    downBtn.onclick = () => moveInCollection(i, +1);
+    reorder.appendChild(upBtn); reorder.appendChild(downBtn);
+    actions.appendChild(reorder);
+
+    const playBtn = document.createElement('button');
+    playBtn.className = 'btn btn-primary';
+    playBtn.textContent = '▶ Present';
+    playBtn.onclick = () => playFromCollection(i);
+    actions.appendChild(playBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn';
+    delBtn.textContent = '✕'; delBtn.title = 'Remove from collection';
+    delBtn.style.flex = '0'; delBtn.style.padding = '6px 10px';
+    delBtn.onclick = () => removeFromCollection(i);
+    actions.appendChild(delBtn);
+
+    body.appendChild(actions);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// PLAYER ORGANIZER SIDEBAR  (mirrors the collection)
+// ────────────────────────────────────────────────────────────────────────────
+function toggleOrg() {
+  orgOpen = !orgOpen;
+  document.getElementById('org-sidebar').classList.toggle('org-open', orgOpen);
+}
+
+function renderOrgList() {
+  const list = document.getElementById('org-list');
+  list.innerHTML = '';
+  collection.forEach((t, i) => {
+    const item = document.createElement('div');
+    item.className = 'org-talk-item' + (i === collectionActiveIdx ? ' org-active' : '');
+
+    const rm = document.createElement('button');
+    rm.className = 'org-remove'; rm.textContent = '✕';
+    rm.title = 'Remove from collection';
+    rm.addEventListener('click', e => { e.stopPropagation(); removeFromCollection(i); });
+    item.appendChild(rm);
+
+    const title = document.createElement('div');
+    title.className = 'org-talk-title'; title.textContent = t.title || 'Untitled';
+    item.appendChild(title);
+
+    const pres = document.createElement('div');
+    pres.className = 'org-talk-presenter'; pres.textContent = t.presenter || '—';
+    item.appendChild(pres);
+
+    item.addEventListener('click', () => {
+      collectionActiveIdx = i;
+      loadTalkIntoPlayer(collection[i]);
+      renderOrgList();
+      if (orgOpen) toggleOrg();
+    });
+    list.appendChild(item);
+  });
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// WINDOW RESIZE
+// ────────────────────────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  sizeAndRedraw();
+  if (playerTalk) setTimeout(() => goToFrame(playerFrameIdx, false), 50);
+});
+
+// ────────────────────────────────────────────────────────────────────────────
+// ATTACH CANVAS EVENTS (deferred until DOM ready)
+// ────────────────────────────────────────────────────────────────────────────
+// (Already done via the IIFE above using DOMContentLoaded)
+</script>
+</body>
+</html>
