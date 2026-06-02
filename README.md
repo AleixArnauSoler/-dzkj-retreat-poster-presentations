@@ -1,6 +1,6 @@
 # DZKJ Retreat — Single-Slide Zoom Presenter
 
-A lightweight, browser-based tool for **3-minute flash talks** at scientific retreats.  
+A lightweight, browser-based tool for **3-minute flash talks** at DZKJ retreats.  
 Each presenter uses **one slide** and defines **zoom frames** that the audience sees as smooth pan/zoom transitions — similar to Prezi, but radically simpler.
 
 Built for the [DZKJ — German Center for Child and Adolescent Health](https://dzkj.org/) retreat.
@@ -15,8 +15,8 @@ Built for the [DZKJ — German Center for Child and Adolescent Health](https://d
 2. **Open the tool** → Editor tab → upload your image.
 3. **Draw zoom frames** by dragging rectangles on the slide.
 4. **Reorder, rename, resize, or delete** frames as needed.
-5. **Export** your talk as a `.zoomtalk.json` file and send it to the organizer.
-6. On the day of the retreat, the organizer **imports all talks** in the Collection tab and presents them one by one in fullscreen.
+5. **Export** your talk as a `.zoomtalk.json` file and send it to: aleix.arnausoler@mdc-berlin.de with subject: DZKJ-poster-yourname.
+6. On the day of the retreat, the organizers will **imports all talks** in the Collection tab to be presented one by one in fullscreen.
 
 A full-slide overview is automatically shown as the first and last frame of every talk.
 
@@ -100,34 +100,6 @@ Exported `.zoomtalk.json` files contain:
 
 Coordinates are normalized (0–1) relative to the image dimensions.  
 The slide image is embedded as a base64 data URL, so each file is fully self-contained.
-
----
-
-## Deployment
-
-This is a single static HTML file. To host it:
-
-- **GitHub Pages**: push to a repo, enable Pages on the `main` branch → done.
-- **Any web server**: just serve `index.html`.
-- **Local use**: double-click `index.html` to open it in your browser.
-
-No server, no database, no login, no build step required.
-
----
-
-## Technical details
-
-- Pure HTML + CSS + JavaScript — no frameworks, no dependencies.
-- Editor uses a `<canvas>` element at `devicePixelRatio` resolution for crisp rendering.
-- Player uses CSS `transform: translate() scale()` for smooth GPU-accelerated zoom transitions.
-- Frame coordinates stored as normalized values (0–1) for resolution independence.
-- DZKJ branding with the official logo embedded as a base64 data URL for fully offline operation.
-
----
-
-## License
-
-MIT
 
 ---
 
