@@ -727,6 +727,15 @@ header {
   color: var(--text);
 }
 .help-section ol li { margin-bottom: 3px; }
+.help-highlight {
+  background: var(--dzkj-cyan-lt);
+  border: 1px solid #b3dff2;
+  border-radius: 4px;
+  padding: 2px 7px;
+  color: var(--dzkj-navy);
+}
+.help-highlight a { color: var(--dzkj-cyan-dk); font-weight: 700; text-decoration: none; }
+.help-highlight a:hover { text-decoration: underline; }
 .help-section code {
   background: var(--bg);
   padding: 1px 5px;
@@ -996,7 +1005,7 @@ input[type="file"] { display: none; }
           <li>To <strong>move</strong> a frame: click inside it and drag.</li>
           <li>To <strong>reorder</strong>: drag frames up/down in the sidebar list.</li>
           <li>To <strong>rename</strong>: click the <em>Aa</em> button in the frame list.</li>
-          <li>Click <strong>Export .zoomtalk.json</strong> and send the file to your session organizer.</li>
+          <li>Click <strong>Export .zoomtalk.json</strong> and <strong class="help-highlight">send the file to <a href="mailto:aleix.arnausoler@mdc-berlin.de?subject=DZKJ-poster-yourname">aleix.arnausoler@mdc-berlin.de</a></strong> with subject: <code>DZKJ-poster-yourname</code> (replace <em>yourname</em> with your surname).</li>
         </ol>
         <div class="help-tip">
           <strong>Tips:</strong> Keep frames large enough to be readable on a projector. A full-slide overview is automatically shown at the start and end of every talk. You can re-import your .zoomtalk.json later to make edits.
