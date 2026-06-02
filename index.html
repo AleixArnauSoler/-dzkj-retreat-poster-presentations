@@ -631,6 +631,149 @@ header {
 }
 .org-add-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
+/* ── HELP MODAL ─────────────────────────────────────────────── */
+.help-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--dzkj-cyan);
+  background: transparent;
+  color: var(--dzkj-cyan);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  line-height: 1;
+}
+.help-btn:hover { background: var(--dzkj-cyan); color: #fff; }
+
+.help-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(12,48,108,0.5);
+  backdrop-filter: blur(3px);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.help-overlay.visible { display: flex; }
+
+.help-dialog {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  max-width: 720px;
+  width: 100%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 48px rgba(12,48,108,0.25);
+  overflow: hidden;
+}
+.help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 3px solid var(--dzkj-cyan);
+  flex-shrink: 0;
+}
+.help-header h2 {
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dzkj-navy);
+  margin: 0;
+}
+.help-close {
+  width: 30px; height: 30px;
+  border: none; background: transparent;
+  font-size: 18px; cursor: pointer;
+  color: var(--text-muted);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+}
+.help-close:hover { background: var(--bg); color: var(--text); }
+
+.help-body {
+  overflow-y: auto;
+  padding: 20px 24px 28px;
+}
+.help-section {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+.help-section:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.help-section h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dzkj-navy);
+  margin-bottom: 10px;
+}
+.help-section p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.help-section ol {
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+}
+.help-section ol li { margin-bottom: 3px; }
+.help-section code {
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--dzkj-navy);
+}
+.help-tip {
+  background: var(--dzkj-cyan-lt);
+  border: 1px solid #b3dff2;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--dzkj-cyan-dk);
+  margin-top: 10px;
+}
+.help-keys {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.help-keys td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.help-keys tr:last-child td { border-bottom: none; }
+.help-keys kbd {
+  display: inline-block;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: var(--dzkj-navy);
+  min-width: 28px;
+  text-align: center;
+}
+.help-footer {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.help-footer a { color: var(--dzkj-cyan); text-decoration: none; }
+.help-footer a:hover { text-decoration: underline; }
+
 /* hide all file inputs */
 input[type="file"] { display: none; }
 </style>
@@ -652,6 +795,7 @@ input[type="file"] { display: none; }
     <button class="mode-tab"        id="tab-player" onclick="switchMode('player')">▶ Present</button>
   </div>
   <span class="header-note">3-minute single-slide talks</span>
+  <button class="help-btn" onclick="toggleHelp()" title="Instructions &amp; help">?</button>
 </header>
 
 <!-- ══════════════ EDITOR PANEL ══════════════ -->
@@ -819,6 +963,87 @@ input[type="file"] { display: none; }
   </div>
 
 </div><!-- /player-panel -->
+
+<!-- ══════════════ HELP / INSTRUCTIONS OVERLAY ══════════════ -->
+<div id="help-overlay" class="help-overlay" onclick="if(event.target===this)toggleHelp()">
+  <div class="help-dialog">
+    <div class="help-header">
+      <h2>Instructions</h2>
+      <button class="help-close" onclick="toggleHelp()">✕</button>
+    </div>
+    <div class="help-body">
+
+      <section class="help-section">
+        <h3>What is this tool?</h3>
+        <p>
+          A lightweight presenter for <strong>3-minute flash talks</strong> at scientific retreats.
+          Each speaker prepares <strong>one slide</strong> (a poster or single-page image), defines
+          <strong>zoom frames</strong> on it, and the audience sees smooth pan-and-zoom transitions
+          between those frames — similar to Prezi, but radically simpler.
+        </p>
+      </section>
+
+      <section class="help-section">
+        <h3>🧑‍🔬 For presenters</h3>
+        <ol>
+          <li>Prepare your research as a <strong>single slide or poster</strong> (PowerPoint, Keynote, Figma, or any design tool).</li>
+          <li><strong>Export it as PNG or JPEG</strong> — the higher the resolution, the better the zoom quality.</li>
+          <li>Open this tool → <strong>Editor</strong> tab.</li>
+          <li>Enter your <strong>name</strong> and <strong>talk title</strong>.</li>
+          <li><strong>Upload</strong> your slide image (click the upload box or drag-and-drop).</li>
+          <li><strong>Draw frames</strong> by clicking and dragging rectangles on the slide. Aim for <strong>4–6 frames</strong> to fit in 3 minutes.</li>
+          <li>To <strong>resize</strong> a frame: click it (or press ✎) to select it, then drag the cyan edge handles.</li>
+          <li>To <strong>move</strong> a frame: click inside it and drag.</li>
+          <li>To <strong>reorder</strong>: drag frames up/down in the sidebar list.</li>
+          <li>To <strong>rename</strong>: click the <em>Aa</em> button in the frame list.</li>
+          <li>Click <strong>Export .zoomtalk.json</strong> and send the file to your session organizer.</li>
+        </ol>
+        <div class="help-tip">
+          <strong>Tips:</strong> Keep frames large enough to be readable on a projector. A full-slide overview is automatically shown at the start and end of every talk. You can re-import your .zoomtalk.json later to make edits.
+        </div>
+      </section>
+
+      <section class="help-section">
+        <h3>🗂 For organizers</h3>
+        <ol>
+          <li>Collect <code>.zoomtalk.json</code> files from all presenters before the event.</li>
+          <li>Open this tool → <strong>Collection</strong> tab.</li>
+          <li>Click <strong>Import talk file(s)</strong> and select all files at once (multi-select is supported).</li>
+          <li><strong>Reorder</strong> the talks with the ↑/↓ buttons to match your program.</li>
+          <li>Click <strong>▶ Present</strong> on the first talk → press <strong>F</strong> for full screen.</li>
+          <li>Advance through frames with <strong>→</strong> or a presentation clicker.</li>
+          <li>When a talk ends, open the collection sidebar (<strong>🗂</strong> button) and select the next talk.</li>
+        </ol>
+        <div class="help-tip">
+          The 3-minute timer starts automatically when you advance past the overview. It turns yellow at 30 s and red at overtime. Use the ▶/⏸ and ↺ buttons next to the clock to pause or restart.
+        </div>
+      </section>
+
+      <section class="help-section">
+        <h3>⌨ Keyboard shortcuts (Player mode)</h3>
+        <table class="help-keys">
+          <tr><td><kbd>→</kbd> or <kbd>Space</kbd></td><td>Next frame</td></tr>
+          <tr><td><kbd>←</kbd></td><td>Previous frame</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Toggle full screen</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Start / pause timer</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Exit full screen</td></tr>
+        </table>
+      </section>
+
+      <section class="help-section">
+        <h3>📁 File format</h3>
+        <p>
+          Exported <code>.zoomtalk.json</code> files are fully self-contained: they embed the slide image as a base64 data URL together with frame coordinates (normalized 0–1), presenter name, and talk title. No internet connection is needed to open or present them.
+        </p>
+      </section>
+
+      <section class="help-section help-footer">
+        Built for the <a href="https://dzkj.org/" target="_blank" rel="noopener">DZKJ — German Center for Child and Adolescent Health</a> retreat.
+      </section>
+
+    </div>
+  </div>
+</div>
 
 </div><!-- /app -->
 
@@ -1981,6 +2206,14 @@ function renderOrgList() {
     });
     list.appendChild(item);
   });
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// HELP OVERLAY
+// ────────────────────────────────────────────────────────────────────────────
+function toggleHelp() {
+  const overlay = document.getElementById('help-overlay');
+  overlay.classList.toggle('visible');
 }
 
 // ────────────────────────────────────────────────────────────────────────────
