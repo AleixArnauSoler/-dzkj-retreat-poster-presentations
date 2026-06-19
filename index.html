@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DZKJ Retreat — Single-Slide Zoom Presenter</title>
+<!-- PDF.js for rendering PDF slides to canvas (Mozilla, BSD license) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+<script>
+  // PDF.js loads as an ES module; we make it available globally once ready.
+  window._pdfjsReady = import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs').then(mod => {
+    mod.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+    window.pdfjsLib = mod;
+    return mod;
+  }).catch(() => { window.pdfjsLib = null; });
+</script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -832,10 +842,10 @@ input[type="file"] { display: none; }
              ondragleave="onDragLeave(event)"
              ondrop="onDrop(event)">
           <div class="uz-icon">🖼</div>
-          <div id="upload-label">Click or drag a PNG / JPEG here</div>
-          <div class="uz-sub">Export your slide as a flat image first</div>
+          <div id="upload-label">Click or drag a PNG, JPEG, or PDF here</div>
+          <div class="uz-sub">Export your slide as an image or single-page PDF</div>
         </div>
-        <input type="file" id="file-img" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onchange="onFileChange(this)">
+        <input type="file" id="file-img" accept="image/png,image/jpeg,.png,.jpg,.jpeg,.pdf,application/pdf" onchange="onFileChange(this)">
         <div id="img-meta" style="margin-top:6px;font-size:11px;color:var(--text-muted);display:none;"></div>
       </div>
 
@@ -883,7 +893,7 @@ input[type="file"] { display: none; }
     <div class="canvas-placeholder" id="canvas-placeholder">
       <div class="ph-icon">🖼</div>
       <p>Upload a slide image to begin</p>
-      <small>Export your presentation slide as PNG or JPEG, then upload it above.<br>Drag rectangles on the image to define zoom frames.</small>
+      <small>Export your presentation slide as PNG, JPEG, or single-page PDF, then upload it above.<br>Drag rectangles on the image to define zoom frames.</small>
     </div>
     <!-- Single canvas: renders the slide image AND the frame overlays -->
     <canvas id="draw-canvas"></canvas>
@@ -996,7 +1006,7 @@ input[type="file"] { display: none; }
         <h3>🧑‍🔬 For presenters</h3>
         <ol>
           <li>Prepare your research as a <strong>single slide or poster</strong> (PowerPoint, Keynote, Figma, or any design tool).</li>
-          <li><strong>Export it as PNG or JPEG</strong> — the higher the resolution, the better the zoom quality.</li>
+          <li><strong>Export it as PNG, JPEG, or single-page PDF</strong> — the higher the resolution, the better the zoom quality.</li>
           <li>Open this tool → <strong>Editor</strong> tab.</li>
           <li>Enter your <strong>name</strong> and <strong>talk title</strong>.</li>
           <li><strong>Upload</strong> your slide image (click the upload box or drag-and-drop).</li>
@@ -1151,36 +1161,97 @@ function onDrop(e) {
   e.preventDefault();
   document.getElementById('upload-zone').classList.remove('drag-over');
   const f = e.dataTransfer.files[0];
-  if (f && f.type.startsWith('image/')) loadImageFromFile(f);
+  if (f) loadSlideFile(f);
 }
 function onFileChange(input) {
-  if (input.files[0]) loadImageFromFile(input.files[0]);
+  if (input.files[0]) loadSlideFile(input.files[0]);
   input.value = ''; // allow re-loading same file
 }
 
+// Route to the right loader based on file type
+function loadSlideFile(file) {
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  if (isPdf) {
+    loadPdfFile(file);
+  } else if (file.type.startsWith('image/')) {
+    loadImageFromFile(file);
+  } else {
+    alert('Unsupported file type. Please upload a PNG, JPEG, or PDF.');
+  }
+}
+
+// ── Load a PNG/JPEG image directly ──────────────────────────────────────────
 function loadImageFromFile(file) {
   const reader = new FileReader();
   reader.onload = e => {
     const img = new Image();
     img.onload = () => {
-      talk.imageDataURL  = e.target.result;
-      talk.imageWidth    = img.naturalWidth;
-      talk.imageHeight   = img.naturalHeight;
-      talk.frames        = [];
-      selectedIdx        = -1;
-      editorImg          = img;
-
-      document.getElementById('upload-label').textContent = '✓ ' + file.name;
-      document.getElementById('img-meta').style.display = 'block';
-      document.getElementById('img-meta').textContent =
-        img.naturalWidth + ' × ' + img.naturalHeight + ' px  ·  ' + (file.size/1024).toFixed(0) + ' KB';
-
-      sizeAndRedraw();
-      renderFrameList();
+      finishSlideLoad(img, e.target.result, file);
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+// ── Load a PDF: render page 1 at high resolution, convert to PNG ────────────
+// Uses PDF.js loaded from CDN. If the library isn't available (e.g. offline
+// without cache), falls back to an alert asking for a PNG/JPEG instead.
+async function loadPdfFile(file) {
+  // Wait for PDF.js to be ready
+  try { await window._pdfjsReady; } catch(e) {}
+  if (!window.pdfjsLib) {
+    alert('PDF support requires an internet connection to load the PDF.js library.\nPlease export your slide as PNG or JPEG instead, or try again with an internet connection.');
+    return;
+  }
+
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const page = await pdf.getPage(1); // first page only
+
+    // Render at high resolution (3× default for crisp zooming)
+    const scale = 3;
+    const viewport = page.getViewport({ scale });
+
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width  = viewport.width;
+    offCanvas.height = viewport.height;
+    const ctx = offCanvas.getContext('2d');
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+
+    // Convert rendered page to PNG data URL
+    const dataURL = offCanvas.toDataURL('image/png');
+
+    const img = new Image();
+    img.onload = () => {
+      finishSlideLoad(img, dataURL, file);
+      if (pdf.numPages > 1) {
+        document.getElementById('img-meta').textContent += '  ·  ⚠ Only page 1 of ' + pdf.numPages + ' was used';
+      }
+    };
+    img.src = dataURL;
+  } catch (err) {
+    alert('Could not render PDF: ' + err.message + '\nTry exporting as PNG instead.');
+  }
+}
+
+// ── Common finish: store the image and set up the editor ────────────────────
+function finishSlideLoad(img, dataURL, file) {
+  talk.imageDataURL  = dataURL;
+  talk.imageWidth    = img.naturalWidth;
+  talk.imageHeight   = img.naturalHeight;
+  talk.frames        = [];
+  selectedIdx        = -1;
+  editorImg          = img;
+
+  document.getElementById('upload-label').textContent = '✓ ' + file.name;
+  document.getElementById('img-meta').style.display = 'block';
+  document.getElementById('img-meta').textContent =
+    img.naturalWidth + ' × ' + img.naturalHeight + ' px  ·  ' + (file.size/1024).toFixed(0) + ' KB';
+
+  sizeAndRedraw();
+  renderFrameList();
 }
 
 // ────────────────────────────────────────────────────────────────────────────
