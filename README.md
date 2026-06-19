@@ -11,7 +11,7 @@ Built for the [DZKJ — German Center for Child and Adolescent Health](https://d
 
 ## How it works
 
-1. **Export your poster or slide as a single PNG or JPEG image.**
+1. **Export your poster or slide as a single PDF, PNG or JPEG image.**
 2. **Open the tool** → Editor tab → upload your image.
 3. **Draw zoom frames** by dragging rectangles on the slide.
 4. **Reorder, rename, resize, or delete** frames as needed.
