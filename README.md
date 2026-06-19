@@ -47,7 +47,7 @@ A full-slide overview is automatically shown as the first and last frame of ever
 ## For presenters
 
 1. Prepare your research as a **single slide or poster** (PowerPoint, Keynote, Figma, etc.).
-2. **Export it as PNG or JPEG** — the higher the resolution, the better the zoom quality.
+2. **Export it as PDF, PNG or JPEG** — the higher the resolution, the better the zoom quality.
 3. Open the tool in Chrome/Firefox/Edge → **Editor** tab.
 4. Enter your name and talk title.
 5. Upload your slide image.
