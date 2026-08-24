@@ -290,16 +290,25 @@ header {
 
 /* tip box */
 .tip {
-  background: var(--warning-bg);
-  border: 1px solid #e0c050;
+  background: var(--dzkj-cyan-lt);
+  border: 1px solid #b3dff2;
+  border-left: 3px solid var(--dzkj-cyan);
   border-radius: var(--radius);
-  padding: 9px 11px;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--warning-text);
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--dzkj-navy);
   margin-bottom: 9px;
 }
-.tip strong { font-weight: 700; }
+.tip strong { font-weight: 700; color: var(--dzkj-navy); }
+.tip-note {
+  display: block;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #b3dff2;
+  color: var(--dzkj-cyan-dk);
+  font-size: 11px;
+}
 
 /* ── Canvas work area ───────────────────────────────────────── */
 .canvas-area {
@@ -319,13 +328,109 @@ header {
   justify-content: center;
   color: var(--text-muted);
   gap: 10px;
-  padding: 60px 40px;
+  padding: 32px 40px;
   text-align: center;
   width: 100%;
 }
 .canvas-placeholder .ph-icon { font-size: 48px; opacity: 0.25; }
 .canvas-placeholder p { font-size: 14px; }
 .canvas-placeholder small { font-size: 12px; opacity: 0.7; }
+
+/* ── Onboarding card in the empty canvas area ───────────────── */
+.canvas-area.area-drag-over {
+  background: var(--dzkj-cyan-lt);
+  box-shadow: inset 0 0 0 3px var(--dzkj-cyan);
+}
+.onboard-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--dzkj-cyan);
+  border-radius: var(--radius-lg);
+  padding: 26px 32px 24px;
+  max-width: 640px;
+  text-align: left;
+  box-shadow: 0 4px 20px rgba(12,48,108,0.08);
+}
+.onboard-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dzkj-cyan);
+  margin-bottom: 6px;
+}
+.onboard-title {
+  font-family: var(--font);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--dzkj-navy);
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+.onboard-lead {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+.onboard-lead strong { color: var(--text); }
+
+.onboard-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 20px;
+}
+.onboard-step { display: flex; gap: 12px; align-items: flex-start; }
+.onboard-num {
+  width: 26px; height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dzkj-navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+}
+.onboard-text { display: flex; flex-direction: column; gap: 2px; }
+.onboard-text strong {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 700;
+}
+.onboard-text span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+.onboard-text em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--dzkj-navy);
+}
+.onboard-text code {
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  color: var(--dzkj-navy);
+}
+.onboard-mail {
+  color: var(--dzkj-cyan-dk);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--dzkj-cyan);
+}
+.onboard-mail:hover { color: var(--dzkj-navy); }
+.onboard-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.btn-lg { padding: 10px 18px; font-size: 13.5px; }
 
 /* The canvas is the single element for image + frame drawing */
 #draw-canvas {
@@ -643,12 +748,13 @@ header {
 
 /* ── HELP MODAL ─────────────────────────────────────────────── */
 .help-btn {
-  width: 30px; height: 30px;
-  border-radius: 50%;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 16px;
   border: 2px solid var(--dzkj-cyan);
-  background: transparent;
-  color: var(--dzkj-cyan);
-  font-size: 16px;
+  background: var(--dzkj-cyan);
+  color: #fff;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -656,8 +762,10 @@ header {
   flex-shrink: 0;
   font-family: var(--font-ui);
   line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0,144,216,0.3);
 }
-.help-btn:hover { background: var(--dzkj-cyan); color: #fff; }
+.help-btn:hover { background: var(--dzkj-cyan-dk); border-color: var(--dzkj-cyan-dk); }
 
 .help-overlay {
   display: none;
@@ -675,9 +783,9 @@ header {
 .help-dialog {
   background: #fff;
   border-radius: var(--radius-lg);
-  max-width: 720px;
+  max-width: 760px;
   width: 100%;
-  max-height: 85vh;
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 12px 48px rgba(12,48,108,0.25);
@@ -793,6 +901,208 @@ header {
 .help-footer a { color: var(--dzkj-cyan); text-decoration: none; }
 .help-footer a:hover { text-decoration: underline; }
 
+/* ── Help modal: tabs & panes ───────────────────────────────── */
+.help-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.help-tab {
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  color: var(--text-muted);
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.help-tab:hover { color: var(--dzkj-navy); }
+.help-tab.active {
+  color: var(--dzkj-navy);
+  border-bottom-color: var(--dzkj-cyan);
+  background: #fff;
+}
+.help-pane { display: none; }
+.help-pane.active { display: block; }
+
+.help-intro {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--dzkj-cyan-lt);
+  border-left: 3px solid var(--dzkj-cyan);
+  border-radius: var(--radius);
+  padding: 12px 15px;
+  margin-bottom: 22px;
+}
+
+/* Phase blocks */
+.help-phase { margin-bottom: 24px; }
+.help-phase-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dzkj-navy);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.help-phase-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--dzkj-navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.help-list {
+  list-style: none;
+  padding-left: 2px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.help-list li {
+  position: relative;
+  padding-left: 18px;
+  margin-bottom: 7px;
+}
+.help-list li::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 9px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--dzkj-cyan);
+}
+.help-tip em { font-style: normal; font-weight: 700; color: var(--dzkj-navy); }
+.help-tip-plain {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+.help-tip-plain strong { color: var(--text); }
+
+/* The "send it in" call-to-action block */
+.help-submit {
+  background: var(--dzkj-navy);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-top: 14px;
+  text-align: center;
+}
+.help-submit-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 5px;
+}
+.help-submit-mail {
+  display: inline-block;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 2px solid var(--dzkj-cyan);
+  padding-bottom: 2px;
+}
+.help-submit-mail:hover { color: var(--dzkj-cyan); }
+.help-submit-subject {
+  display: inline-block;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius);
+  padding: 7px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+.help-submit-subject em { color: var(--dzkj-cyan); font-style: italic; }
+.help-submit-note {
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.6);
+  margin-top: 10px;
+}
+.help-submit-note code {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.kbd-or { color: var(--text-muted); font-size: 12px; margin: 0 3px; }
+
+/* Troubleshooting question/answer blocks */
+.help-faq {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.help-faq:last-of-type { border-bottom: none; }
+.help-faq-q {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--dzkj-navy);
+  margin-bottom: 4px;
+  padding-left: 20px;
+  position: relative;
+}
+.help-faq-q::before {
+  content: '?';
+  position: absolute;
+  left: 0; top: 0;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  background: var(--dzkj-cyan);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 2px;
+}
+.help-faq-a {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  padding-left: 20px;
+}
+.help-faq-a code {
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  color: var(--dzkj-navy);
+}
+.help-faq-a strong { color: var(--text); }
+
+.help-footer-bar {
+  flex-shrink: 0;
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.help-footer-bar a { color: var(--dzkj-cyan-dk); text-decoration: none; font-weight: 600; }
+.help-footer-bar a:hover { text-decoration: underline; }
+
 /* hide all file inputs */
 input[type="file"] { display: none; }
 </style>
@@ -814,7 +1124,7 @@ input[type="file"] { display: none; }
     <button class="mode-tab"        id="tab-player" onclick="switchMode('player')">▶ Present</button>
   </div>
   <span class="header-note">3-minute single-slide talks</span>
-  <button class="help-btn" onclick="toggleHelp()" title="Instructions &amp; help">?</button>
+  <button class="help-btn" onclick="toggleHelp()" title="Instructions &amp; help">? &nbsp;Instructions</button>
 </header>
 
 <!-- ══════════════ EDITOR PANEL ══════════════ -->
@@ -853,7 +1163,11 @@ input[type="file"] { display: none; }
       <div class="s-section" style="flex:1">
         <div class="s-label">Zoom frames</div>
         <div class="tip">
-          <strong>Draw:</strong> drag a rectangle on the slide. <strong>Move:</strong> drag inside a frame. <strong>Resize:</strong> select a frame (or press ✎) and drag its red edge handles. Frame 0 is always the full-slide overview and is shown again at the end.
+          <strong>Draw</strong> — drag a rectangle on the slide.<br>
+          <strong>Move</strong> — drag inside a frame.<br>
+          <strong>Resize</strong> — click a frame, then drag its cyan handles.<br>
+          <strong>Reorder</strong> — drag rows in the list below.<br>
+          <span class="tip-note">Frame 0 (full slide) is added automatically at the start and the end.</span>
         </div>
         <div id="too-many-warn" class="alert alert-warn" style="display:none;margin-bottom:8px;">
           ⚠ More than 6 frames — 3 minutes may not be enough for all of them.
@@ -889,11 +1203,73 @@ input[type="file"] { display: none; }
   </div><!-- /sidebar -->
 
   <!-- canvas work area -->
-  <div class="canvas-area" id="canvas-area">
+  <div class="canvas-area" id="canvas-area"
+       ondragover="onAreaDragOver(event)"
+       ondragleave="onAreaDragLeave(event)"
+       ondrop="onAreaDrop(event)">
     <div class="canvas-placeholder" id="canvas-placeholder">
-      <div class="ph-icon">🖼</div>
-      <p>Upload a slide image to begin</p>
-      <small>Export your presentation slide as PNG, JPEG, or single-page PDF, then upload it above.<br>Drag rectangles on the image to define zoom frames.</small>
+      <div class="onboard-card">
+        <div class="onboard-eyebrow">Getting started</div>
+        <h2 class="onboard-title">Make a 3-minute flash talk from one slide</h2>
+        <p class="onboard-lead">
+          Instead of many slides, you use <strong>one poster or slide</strong> and mark the areas
+          you want to zoom into. The audience sees a smooth Prezi-style tour of your work.
+        </p>
+
+        <div class="onboard-steps">
+          <div class="onboard-step">
+            <div class="onboard-num">1</div>
+            <div class="onboard-text">
+              <strong>Prepare your slide</strong>
+              <span>Save your poster or slide as a PNG, JPEG, or single-page PDF. Export it at the highest resolution you can — the tool zooms in close, so low-resolution files look blurry on a projector.</span>
+            </div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-num">2</div>
+            <div class="onboard-text">
+              <strong>Enter your name and talk title</strong>
+              <span>Fill in the <em>Talk info</em> fields at the top left. These label your talk in the organizer's running order, so please don't skip them.</span>
+            </div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-num">3</div>
+            <div class="onboard-text">
+              <strong>Upload your slide</strong>
+              <span>Click the <em>Slide image</em> box on the left, or just drag your file anywhere onto this area.</span>
+            </div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-num">4</div>
+            <div class="onboard-text">
+              <strong>Draw your zoom frames</strong>
+              <span>Drag rectangles over the parts you want to talk about, in the order you'll talk about them. Aim for 4–6 frames.</span>
+            </div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-num">5</div>
+            <div class="onboard-text">
+              <strong>Preview it</strong>
+              <span>Click <em>▶ Preview in player</em> and step through with the → key to check every frame is readable.</span>
+            </div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-num">6</div>
+            <div class="onboard-text">
+              <strong>Export &amp; send it in</strong>
+              <span>Download your <code>.zoomtalk.json</code> and email it to
+              <a class="onboard-mail" href="mailto:aleix.arnausoler@mdc-berlin.de?subject=DZKJ-poster-yourname">aleix.arnausoler@mdc-berlin.de</a>,
+              together with your raw slide file (the original PDF, PNG or JPEG).</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="onboard-actions">
+          <button class="btn btn-primary btn-lg" onclick="document.getElementById('file-img').click()">
+            🖼 &nbsp;Choose your slide file
+          </button>
+          <button class="btn btn-lg" onclick="toggleHelp()">📖 &nbsp;Read full instructions</button>
+        </div>
+      </div>
     </div>
     <!-- Single canvas: renders the slide image AND the frame overlays -->
     <canvas id="draw-canvas"></canvas>
@@ -986,81 +1362,218 @@ input[type="file"] { display: none; }
 <!-- ══════════════ HELP / INSTRUCTIONS OVERLAY ══════════════ -->
 <div id="help-overlay" class="help-overlay" onclick="if(event.target===this)toggleHelp()">
   <div class="help-dialog">
+
     <div class="help-header">
-      <h2>Instructions</h2>
-      <button class="help-close" onclick="toggleHelp()">✕</button>
+      <h2>How to use this tool</h2>
+      <button class="help-close" onclick="toggleHelp()" title="Close">✕</button>
     </div>
+
+    <!-- Audience tabs: presenters and organizers have very different jobs -->
+    <div class="help-tabs">
+      <button class="help-tab active" id="htab-presenter" onclick="showHelpTab('presenter')">🧑‍🔬 I'm presenting</button>
+      <button class="help-tab" id="htab-keys" onclick="showHelpTab('keys')">⌨ Shortcuts</button>
+      <button class="help-tab" id="htab-fix" onclick="showHelpTab('fix')">🔧 Problems</button>
+    </div>
+
     <div class="help-body">
 
-      <section class="help-section">
-        <h3>What is this tool?</h3>
-        <p>
-          A lightweight presenter for <strong>3-minute flash talks</strong> at scientific retreats.
-          Each speaker prepares <strong>one slide</strong> (a poster or single-page image), defines
-          <strong>zoom frames</strong> on it, and the audience sees smooth pan-and-zoom transitions
-          between those frames — similar to Prezi, but radically simpler.
-        </p>
-      </section>
+      <!-- ─────────── PRESENTER TAB ─────────── -->
+      <div class="help-pane active" id="hpane-presenter">
 
-      <section class="help-section">
-        <h3>🧑‍🔬 For presenters</h3>
-        <ol>
-          <li>Prepare your research as a <strong>single slide or poster</strong> (PowerPoint, Keynote, Figma, or any design tool).</li>
-          <li><strong>Export it as PNG, JPEG, or single-page PDF</strong> — the higher the resolution, the better the zoom quality.</li>
-          <li>Open this tool → <strong>Editor</strong> tab.</li>
-          <li>Enter your <strong>name</strong> and <strong>talk title</strong>.</li>
-          <li><strong>Upload</strong> your slide image (click the upload box or drag-and-drop).</li>
-          <li><strong>Draw frames</strong> by clicking and dragging rectangles on the slide. Aim for <strong>4–6 frames</strong> to fit in 3 minutes.</li>
-          <li>To <strong>resize</strong> a frame: click it (or press ✎) to select it, then drag the cyan edge handles.</li>
-          <li>To <strong>move</strong> a frame: click inside it and drag.</li>
-          <li>To <strong>reorder</strong>: drag frames up/down in the sidebar list.</li>
-          <li>To <strong>rename</strong>: click the <em>Aa</em> button in the frame list.</li>
-          <li>Click <strong>Export .zoomtalk.json</strong> and <strong class="help-highlight">send the file to <a href="mailto:aleix.arnausoler@mdc-berlin.de?subject=DZKJ-poster-yourname">aleix.arnausoler@mdc-berlin.de</a></strong> with subject: <code>DZKJ-poster-yourname</code> (replace <em>yourname</em> with your surname).</li>
-        </ol>
-        <div class="help-tip">
-          <strong>Tips:</strong> Keep frames large enough to be readable on a projector. A full-slide overview is automatically shown at the start and end of every talk. You can re-import your .zoomtalk.json later to make edits.
+        <div class="help-intro">
+          You have <strong>3 minutes</strong> and <strong>one slide</strong>. Mark the regions you
+          want to zoom into, and the audience gets a smooth guided tour of your poster.
         </div>
-      </section>
 
-      <section class="help-section">
-        <h3>🗂 For organizers</h3>
-        <ol>
-          <li>Collect <code>.zoomtalk.json</code> files from all presenters before the event.</li>
-          <li>Open this tool → <strong>Collection</strong> tab.</li>
-          <li>Click <strong>Import talk file(s)</strong> and select all files at once (multi-select is supported).</li>
-          <li><strong>Reorder</strong> the talks with the ↑/↓ buttons to match your program.</li>
-          <li>Click <strong>▶ Present</strong> on the first talk → press <strong>F</strong> for full screen.</li>
-          <li>Advance through frames with <strong>→</strong> or a presentation clicker.</li>
-          <li>When a talk ends, open the collection sidebar (<strong>🗂</strong> button) and select the next talk.</li>
-        </ol>
-        <div class="help-tip">
-          The 3-minute timer starts automatically when you advance past the overview. It turns yellow at 30 s and red at overtime. Use the ▶/⏸ and ↺ buttons next to the clock to pause or restart.
+        <div class="help-phase">
+          <div class="help-phase-head"><span class="help-phase-num">1</span> Prepare your slide</div>
+          <ul class="help-list">
+            <li>Design your research as a <strong>single slide or poster</strong> — PowerPoint, Keynote, Illustrator, Figma, whatever you normally use.</li>
+            <li>Export it as <strong>PNG, JPEG, or a single-page PDF</strong>.</li>
+            <li>Export at the <strong>highest resolution you can</strong>. The tool zooms in close, so a low-resolution file will look blurry on the projector. A poster-sized export of roughly <strong>3000–4000 px wide</strong> works well.</li>
+            <li>A <strong>16:9 landscape</strong> shape fills the screen best. Portrait posters work, but leave black bars at the sides.</li>
+            <li>If your PDF has more than one page, <strong>only page 1 is used</strong>. Delete the other pages before exporting.</li>
+          </ul>
         </div>
-      </section>
 
-      <section class="help-section">
-        <h3>⌨ Keyboard shortcuts (Player mode)</h3>
+        <div class="help-phase">
+          <div class="help-phase-head"><span class="help-phase-num">2</span> Enter your name and title</div>
+          <ul class="help-list">
+            <li>Fill in <strong>Presenter name</strong> and <strong>Talk title</strong> at the top left before anything else.</li>
+            <li>These appear in the organizer's running order and on screen during your talk. Leave them blank and your talk shows up as <em>"Untitled talk — Unknown presenter"</em>.</li>
+            <li>Your name is also used for the exported filename, e.g. <code>jane_smith.zoomtalk.json</code>.</li>
+          </ul>
+        </div>
+
+        <div class="help-phase">
+          <div class="help-phase-head"><span class="help-phase-num">3</span> Upload your slide</div>
+          <ul class="help-list">
+            <li>Click the <strong>Slide image</strong> box on the left, or drag your file anywhere onto the main work area.</li>
+            <li>Everything happens <strong>inside your own browser</strong>. Your slide is never uploaded to any server, so unpublished data stays on your machine.</li>
+          </ul>
+        </div>
+
+        <div class="help-phase">
+          <div class="help-phase-head"><span class="help-phase-num">4</span> Draw your zoom frames</div>
+          <ul class="help-list">
+            <li><strong>Draw</strong> — click and drag a rectangle over a region you want to talk about. Repeat for each point in your story.</li>
+            <li>The frames play in the order they appear in the sidebar list, so draw them in the order you'll speak.</li>
+            <li>Aim for <strong>4–6 frames</strong>. The tool warns you above 6 — more than that is hard to cover in 3 minutes.</li>
+            <li>Frames may overlap, and you can zoom into a region you've already covered.</li>
+          </ul>
+          <div class="help-tip">
+            <strong>Adjusting frames:</strong>
+            <em>Move</em> — drag from inside a frame.
+            <em>Resize</em> — click a frame to select it, then drag the cyan square handles on its edges and corners.
+            <em>Reorder</em> — drag the rows up and down in the sidebar list.
+            <em>Rename</em> — click <strong>Aa</strong> on a row.
+            <em>Delete</em> — click <strong>✕</strong> on a row.
+          </div>
+          <div class="help-tip help-tip-plain">
+            Frames are matched to the screen shape, so what the audience sees may include a little
+            more than you drew. Give each frame a small margin rather than cropping tight to your text.
+          </div>
+        </div>
+
+        <div class="help-phase">
+          <div class="help-phase-head"><span class="help-phase-num">5</span> Check it</div>
+          <ul class="help-list">
+            <li>Click <strong>▶ Preview in player</strong> to watch your talk exactly as the audience will see it.</li>
+            <li>Step through with <strong>→</strong> and press <strong>F</strong> for full screen — text that looks fine in the editor can be too small once projected.</li>
+            <li>Your whole slide is shown automatically at the <strong>start and the end</strong>, so you don't need to add those frames yourself. That's why the list starts at <em>Frame 0 — Full overview</em>.</li>
+            <li>Time yourself. Six frames in three minutes is about <strong>30 seconds each</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="help-phase">
+          <div class="help-phase-head"><span class="help-phase-num">6</span> Send it in</div>
+          <ul class="help-list">
+            <li>Click <strong>⬇ Export .zoomtalk.json</strong>. This single file contains your slide and all your frames.</li>
+            <li>Attach <strong>both</strong> that file <strong>and</strong> your original slide (the PDF, PNG or JPEG) to the same email. The original is kept as a backup in case your talk needs rebuilding.</li>
+          </ul>
+          <div class="help-submit">
+            <div class="help-submit-label">Email your files to</div>
+            <a class="help-submit-mail" href="mailto:aleix.arnausoler@mdc-berlin.de?subject=DZKJ-poster-yourname">aleix.arnausoler@mdc-berlin.de</a>
+            <div class="help-submit-label" style="margin-top:10px">with the subject line</div>
+            <div class="help-submit-subject">DZKJ-poster-<em>yourname</em></div>
+            <div class="help-submit-note">Replace <em>yourname</em> with your surname, e.g. <code>DZKJ-poster-schmidt</code></div>
+          </div>
+          <div class="help-tip help-tip-plain">
+            <strong>If the email bounces as too large:</strong> the <code>.zoomtalk.json</code> is about a third
+            bigger than your slide file, so a 15 MB poster becomes roughly 20 MB. Either save your slide as a
+            JPEG instead of a PNG, or send a download link instead of an attachment.
+          </div>
+        </div>
+
+        <div class="help-tip help-tip-plain">
+          <strong>Your work is not saved automatically.</strong> If you close or reload the tab you lose it,
+          so export your <code>.zoomtalk.json</code> before you leave. To pick up where you left off later,
+          use <strong>⬆ Import</strong> in the Editor to load that file back in.
+        </div>
+
+      </div>
+
+      <!-- ─────────── SHORTCUTS TAB ─────────── -->
+      <div class="help-pane" id="hpane-keys">
+        <div class="help-intro">These work while a talk is open in <strong>Present</strong> mode.</div>
         <table class="help-keys">
-          <tr><td><kbd>→</kbd> or <kbd>Space</kbd></td><td>Next frame</td></tr>
+          <tr><td><kbd>→</kbd> <span class="kbd-or">or</span> <kbd>Space</kbd></td><td>Next frame</td></tr>
           <tr><td><kbd>←</kbd></td><td>Previous frame</td></tr>
-          <tr><td><kbd>F</kbd></td><td>Toggle full screen</td></tr>
-          <tr><td><kbd>T</kbd></td><td>Start / pause timer</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td>Exit full screen</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Enter / leave full screen</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Start / pause the timer</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Leave full screen, or close this window</td></tr>
         </table>
-      </section>
+        <div class="help-tip">
+          Most presentation clickers just send <kbd>→</kbd> and <kbd>←</kbd>, so they work with no setup.
+          You can also click the dots along the bottom to jump to any frame.
+        </div>
 
-      <section class="help-section">
-        <h3>📁 File format</h3>
-        <p>
-          Exported <code>.zoomtalk.json</code> files are fully self-contained: they embed the slide image as a base64 data URL together with frame coordinates (normalized 0–1), presenter name, and talk title. No internet connection is needed to open or present them.
-        </p>
-      </section>
+        <div class="help-phase" style="margin-top:22px">
+          <div class="help-phase-head">About the file format</div>
+          <ul class="help-list">
+            <li>A <code>.zoomtalk.json</code> is <strong>fully self-contained</strong>: it embeds the slide image itself plus the frame coordinates, presenter name, and title.</li>
+            <li>Frame positions are stored as fractions of the image (0–1), so a talk looks correct on any screen or projector resolution.</li>
+            <li>Because the image is embedded as text, the file is roughly <strong>a third larger</strong> than your original slide.</li>
+            <li>It's plain JSON with a <code>version</code> field, so files stay readable by future versions of this tool.</li>
+          </ul>
+        </div>
 
-      <section class="help-section help-footer">
-        Built for the <a href="https://dzkj.org/" target="_blank" rel="noopener">DZKJ — German Center for Child and Adolescent Health</a> retreat.
-      </section>
+        <div class="help-phase">
+          <div class="help-phase-head">Requirements &amp; privacy</div>
+          <ul class="help-list">
+            <li>Works in any current <strong>Chrome, Edge, Firefox, or Safari</strong>. No install, no account, no plugins.</li>
+            <li>Nothing is ever uploaded. Your slide is read locally by the browser and stays on your computer.</li>
+            <li>The one exception is <strong>PDF</strong> uploads, which fetch a rendering library the first time. PNG and JPEG work with no connection at all.</li>
+          </ul>
+        </div>
+      </div>
 
+      <!-- ─────────── TROUBLESHOOTING TAB ─────────── -->
+      <div class="help-pane" id="hpane-fix">
+        <div class="help-intro">The handful of things that usually go wrong, and what to do about them.</div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">Dragging on the slide doesn't create a frame</div>
+          <div class="help-faq-a">Very small drags are ignored on purpose, so a stray click doesn't litter your slide with tiny frames. Drag a bigger rectangle — roughly 3% of the slide or more.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">I clicked inside an existing frame and moved it by accident</div>
+          <div class="help-faq-a">Dragging from inside a frame moves it. To draw a new frame in that area, start your drag on empty slide and pull across, or move the existing frame out of the way first.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">My slide looks blurry when zoomed in</div>
+          <div class="help-faq-a">The source image is too low-resolution. Re-export your slide at a much larger pixel size — around 3000–4000 px wide — and upload it again. Enlarging a small image can't add detail back.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">My PDF wouldn't load</div>
+          <div class="help-faq-a">PDF support needs an internet connection the first time, to fetch the rendering library. If you're offline, export your slide as a PNG or JPEG instead — those always work.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">Only part of my PDF appeared</div>
+          <div class="help-faq-a">Only the first page is used. Delete the other pages, or export just the page you want, then upload again.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">I reloaded the page and lost all my frames</div>
+          <div class="help-faq-a">Nothing is saved automatically. Export your <code>.zoomtalk.json</code> whenever you've done meaningful work — you can always import it again to carry on editing.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">My email won't send the file — too large</div>
+          <div class="help-faq-a">Save your slide as a JPEG rather than a PNG, which is usually far smaller for photographic posters, and rebuild the talk. Otherwise share it through a cloud link instead of an attachment.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">Export does nothing / shows a warning</div>
+          <div class="help-faq-a">You need a slide uploaded and at least one frame drawn. The message under the export button says which is missing.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">The zoom shows more than the frame I drew</div>
+          <div class="help-faq-a">Frames are fitted to the screen's shape with a small margin, so a frame that isn't the same proportion as the screen will show some surroundings. Draw frames closer to a landscape 16:9 shape for the tightest fit.</div>
+        </div>
+
+        <div class="help-faq">
+          <div class="help-faq-q">Full screen shows the wrong monitor</div>
+          <div class="help-faq-a">Move the browser window onto the projector display first, then press <strong>F</strong>. Full screen always uses whichever display the window is on.</div>
+        </div>
+
+        <div class="help-tip">
+          Still stuck? <a href="mailto:aleix.arnausoler@mdc-berlin.de?subject=DZKJ-poster-tool-question">Email the organizer</a> and describe what you tried.
+        </div>
+      </div>
+
+    </div><!-- /help-body -->
+
+    <div class="help-footer-bar">
+      Built for the <a href="https://dzkj.org/" target="_blank" rel="noopener">DZKJ — German Center for Child and Adolescent Health</a> retreat.
+      &nbsp;·&nbsp; Questions? <a href="mailto:aleix.arnausoler@mdc-berlin.de">Email the organizer</a>
     </div>
+
   </div>
 </div>
 
@@ -1155,14 +1668,31 @@ function switchMode(mode) {
 // ────────────────────────────────────────────────────────────────────────────
 // EDITOR: IMAGE UPLOAD
 // ────────────────────────────────────────────────────────────────────────────
-function onDragOver(e)  { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }
-function onDragLeave(e) { document.getElementById('upload-zone').classList.remove('drag-over'); }
+function onDragOver(e)  { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }function onDragLeave(e) { document.getElementById('upload-zone').classList.remove('drag-over'); }
 function onDrop(e) {
   e.preventDefault();
   document.getElementById('upload-zone').classList.remove('drag-over');
   const f = e.dataTransfer.files[0];
   if (f) loadSlideFile(f);
 }
+// Drag-and-drop onto the large canvas work area (not just the small sidebar box).
+// This is the gesture most people reach for, so the onboarding card promises it.
+function onAreaDragOver(e) {
+  e.preventDefault();
+  document.getElementById('canvas-area').classList.add('area-drag-over');
+}
+function onAreaDragLeave(e) {
+  // Only clear when the pointer genuinely leaves the area, not when it crosses a child
+  if (e.currentTarget.contains(e.relatedTarget)) return;
+  document.getElementById('canvas-area').classList.remove('area-drag-over');
+}
+function onAreaDrop(e) {
+  e.preventDefault();
+  document.getElementById('canvas-area').classList.remove('area-drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) loadSlideFile(f);
+}
+
 function onFileChange(input) {
   if (input.files[0]) loadSlideFile(input.files[0]);
   input.value = ''; // allow re-loading same file
@@ -2295,6 +2825,25 @@ function toggleHelp() {
   const overlay = document.getElementById('help-overlay');
   overlay.classList.toggle('visible');
 }
+
+// Switch between the presenter / organizer / shortcuts panes in the help modal
+function showHelpTab(which) {
+  ['presenter','keys','fix'].forEach(t => {
+    document.getElementById('htab-'  + t).classList.toggle('active', t === which);
+    document.getElementById('hpane-' + t).classList.toggle('active', t === which);
+  });
+  // Scroll back to the top when switching tabs
+  const body = document.querySelector('.help-body');
+  if (body) body.scrollTop = 0;
+}
+
+// Esc closes the help overlay
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('help-overlay');
+    if (ov && ov.classList.contains('visible')) ov.classList.remove('visible');
+  }
+});
 
 // ────────────────────────────────────────────────────────────────────────────
 // WINDOW RESIZE
